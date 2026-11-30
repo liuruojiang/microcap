@@ -26,12 +26,12 @@ jobs:
       - name: Confirm exact strategy candidate
         run: |
           git diff --exit-code ea374c1cc5d606faba88ad2f45909220b3e2c2f0 -- microcap_top100_mom16_biweekly_live_v2_0.py scripts/index_history_preflight.py scripts/realtime_state_bundle.py scripts/top100_delivery.py tests/test_index_history_preflight.py tests/test_top100_delivery.py
-      - name: Delivery and history regressions
-        run: python -B -m pytest -p no:cacheprovider tests/test_top100_delivery.py tests/test_index_history_preflight.py tests/test_top100_cloud_delivery.py --junitxml=regression.xml -q
+      - name: Shared state, historical authority and version contracts
+        run: python -B -m pytest -p no:cacheprovider tests/test_realtime_state_guard_20260915.py tests/test_panel_exchange_session_guard_20261012.py tests/test_reference_summary_delivery_20260917.py tests/test_normal_source_receipt_transition.py tests/test_st_notice_refresh.py tests/test_st_metadata_refresh.py tests/test_microcap_v2_review_remediations.py tests/test_realtime_member_action_contract.py tests/test_adversarial_delivery_state_consistency.py tests/test_adversarial_microcap_delivery.py tests/test_script_signal_adversarial.py tests/test_v2_3_adversarial.py tests/test_v2_5_realtime_signal_label_compat.py --junitxml=regression.xml -q
       - name: Preserve regression evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: fixed-session-regression
+          name: fixed-session-shared-state-regression
           path: regression.xml
           if-no-files-found: warn
