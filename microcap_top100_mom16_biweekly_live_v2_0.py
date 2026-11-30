@@ -4700,7 +4700,8 @@ def validate_panel_exchange_sessions(panel: pd.DataFrame, panel_path: Path) -> N
     )
 
 
-def build_refreshed_panel_shadow(args: argparse.Namespace, paths: dict[str, Path]) -> tuple[Path, pd.Timestamp]:
+def build_refreshed_panel_shadow(args: argparse.Namespace, paths: dict[str, Path], *,
+                                 archive_session=None) -> tuple[Path, pd.Timestamp]:
     panel = pd.read_csv(args.panel_path)
     if "date" not in panel.columns or HEDGE_COLUMN not in panel.columns:
         raise ValueError(f"Panel must contain columns 'date' and '{HEDGE_COLUMN}'")
@@ -4717,11 +4718,21 @@ def build_refreshed_panel_shadow(args: argparse.Namespace, paths: dict[str, Path
         validate_panel_exchange_sessions(cached_panel, panel_shadow)
 
     existing_shadow_end = read_csv_last_date(panel_shadow)
-    if panel_shadow_cache_is_reusable(panel_shadow, existing_shadow_end):
+    if archive_session is not None:
+        archive_end = pd.Timestamp(archive_session).normalize()
+        if pd.Timestamp(panel["date"].max()) > archive_end or (
+            existing_shadow_end is not None and pd.Timestamp(existing_shadow_end) > archive_end
+        ):
+            raise ValueError("Dated archive cannot overwrite a newer panel")
+    elif panel_shadow_cache_is_reusable(panel_shadow, existing_shadow_end):
         return panel_shadow, pd.Timestamp(existing_shadow_end)
     latest_panel_date = pd.Timestamp(panel["date"].max())
     history_start = latest_panel_date - pd.Timedelta(days=HEDGE_HISTORY_LOOKBACK_BUFFER_DAYS)
-    hedge_hist = fetch_eastmoney_index_history("1.000852", history_start)
+    if archive_session is None:
+        hedge_hist = fetch_eastmoney_index_history("1.000852", history_start)
+    else:
+        from scripts.index_history_preflight import fetch_archive_history
+        hedge_hist = fetch_archive_history(history_start.date(), archive_end.date())
     if hedge_hist.attrs.get("independent_history_source"):
         from scripts.index_history_preflight import preserve_existing_closes
         canonical = pd.read_csv(paths["panel_shadow"]) if paths["panel_shadow"].is_file() else panel
@@ -4729,6 +4740,8 @@ def build_refreshed_panel_shadow(args: argparse.Namespace, paths: dict[str, Path
     if hedge_hist.attrs.get("independent_history_source"):
         print("[index-history] " + json.dumps(hedge_hist.attrs, ensure_ascii=False), file=sys.stderr, flush=True)
     latest_hedge_date = latest_closed_history_date(hedge_hist)
+    if archive_session is not None and latest_hedge_date != archive_end:
+        raise RuntimeError("Archive hedge history does not reach the fixed session")
     hedge_hist = hedge_hist.loc[pd.to_datetime(hedge_hist["date"], errors="coerce") <= latest_hedge_date].copy()
 
     shadow = panel.set_index("date")
@@ -12575,6 +12588,15 @@ def _load_embedded_base_context() -> tuple[dict[str, object], pd.DataFrame, pd.D
                 raise RuntimeError("Realtime state-only costed NAV is stale; refusing implicit rebuild")
             base_mod.ensure_strategy_nav_fresh(args, base_paths, panel_path, target_end_date)
         index_end_date = base_mod.read_csv_last_date(args.index_csv)
+        explicit_session = os.environ.get("TOP100_EVALUATION_SESSION")
+        if explicit_session:
+            from datetime import date
+            expected = date.fromisoformat(explicit_session)
+            anchors = (target_end_date, costed_end_date, index_end_date)
+            if not state_only or any(
+                anchor is None or pd.Timestamp(anchor).date() != expected for anchor in anchors
+            ):
+                raise RuntimeError("Version evaluation base does not match its fixed completed session")
         if index_end_date is not None:
             target_end_date = min(pd.Timestamp(target_end_date), pd.Timestamp(index_end_date))
         close_df = base_mod.load_close_df(panel_path, args.index_csv, max_date=target_end_date)

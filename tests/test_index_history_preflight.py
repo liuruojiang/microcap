@@ -75,6 +75,28 @@ def test_expected_date_cannot_bypass_calendar(monkeypatch):
         history.fetch_preflight_history(START, START)
 
 
+def test_archive_history_uses_fixed_session_after_next_close(monkeypatch):
+    calendar(monkeypatch)
+    fixed = SESSIONS[-2]
+    seen = []
+    def provider(start, end):
+        seen.append(end)
+        return good().iloc[:-1]
+    monkeypatch.setattr(history, "eastmoney", provider)
+    result = history.fetch_archive_history(START, fixed)
+    assert seen == [fixed]
+    assert result["date"].iloc[-1].date() == fixed
+    assert result.attrs["independent_history_end"] == fixed.isoformat()
+
+
+def test_archive_history_rejects_future_and_missing_session(monkeypatch):
+    calendar(monkeypatch)
+    monkeypatch.setattr(history, "eastmoney", lambda *a: pytest.fail("Invalid date reached provider"))
+    for day in (date(2026, 9, 6), date(2026, 8, 31)):
+        with pytest.raises(ValueError, match="session"):
+            history.fetch_archive_history(START, day)
+
+
 def test_tencent_rejects_wrong_symbol_and_adjusted_series(monkeypatch):
     for data in ({"sz000852": {"day": []}}, {"sh000852": {"qfqday": []}}):
         monkeypatch.setattr(history, "_get", lambda *a, **k: SimpleNamespace(json=lambda: {"code": 0, "data": data}))

@@ -2136,7 +2136,12 @@ def refresh_state(
     allow_full_rebuild: bool = False,
     max_anchor_age_days: int | None = None,
     scoped_sources: dict | None = None,
+    archive_session: date | None = None,
 ) -> dict[str, object]:
+    if archive_session is not None:
+        validate_archive_session(archive_session)
+        if scoped_sources is None or allow_full_rebuild:
+            raise ValueError("Dated base preparation requires verified scoped sources and incremental mode")
     sys.path.insert(0, str(root.resolve()))
     from run_top100_v1_6_v1_8_realtime_signals import ensure_static_realtime_inputs
     import microcap_top100_mom16_biweekly_live_v2_0 as v2_0
@@ -2159,10 +2164,13 @@ def refresh_state(
     notice_refresh_completed = False
     try:
         _log_refresh_phase("refresh_market_panel")
-        panel_path, target_end_ts = v2_0.base_mod.build_refreshed_panel_shadow(args, base_paths)
+        panel_options = {"archive_session": archive_session} if archive_session is not None else {}
+        panel_path, target_end_ts = v2_0.base_mod.build_refreshed_panel_shadow(args, base_paths, **panel_options)
         target_end_date = _parse_date(str(target_end_ts))
         if target_end_date is None:
             raise ValueError(f"cannot parse refresh target date: {target_end_ts}")
+        if archive_session is not None and target_end_date != archive_session:
+            raise ValueError("Dated base preparation returned a different exchange session")
         if scoped_sources is not None:
             from scripts.scoped_native_consumer import consume_sources
             _log_refresh_phase("adopt_verified_scoped_native_sources")
@@ -2221,7 +2229,12 @@ def refresh_state(
         materialized_caches = materialize_member_cache_inputs(root, v2_0.base_mod.freq_mod)
         _log_refresh_phase("validate_refreshed_state")
         _write_refresh_proof(root, target_end_date)
-        report = validate_refreshed_state(root, target_end_date, max_anchor_age_days)
+        if archive_session is None:
+            report = validate_refreshed_state(root, target_end_date, max_anchor_age_days)
+        else:
+            report = validate_archive_state(root, archive_session)
+            report["errors"].extend(validate_reference_summary(root, archive_session))
+            report["ok"] = report["ok"] and not report["errors"]
         context_anchor_date = base_context["close_df"].index[-1].date()
         report["context_anchor_date"] = context_anchor_date.isoformat()
         report["target_end_date"] = target_end_date.isoformat()
@@ -2243,6 +2256,9 @@ def refresh_state(
         _log_refresh_phase("completed")
         return report
     except Exception as exc:
+        if archive_session is not None:
+            # An archival preparation cannot inherit the current fallback proof.
+            raise RuntimeError(f"Fixed-session archive preparation failed: {exc}") from exc
         if target_end_date is not None and notice_refresh_required and not notice_refresh_completed:
             raise RuntimeError(f"state refresh failed closed: current ST notice refresh did not complete: {type(exc).__name__}: {exc}") from exc
         if target_end_date is None:
