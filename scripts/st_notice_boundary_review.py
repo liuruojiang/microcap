@@ -502,9 +502,15 @@ SOURCE_FILES += NOV27_NOV26_SOURCE_FILES
 
 from scripts.st_notice_boundary_20261130_nov26 import SOURCE_FILES as NOV30_NOV26_SOURCE_FILES
 SOURCE_FILES += NOV30_NOV26_SOURCE_FILES
+from scripts.st_notice_boundary_20261130_nov27 import SOURCE_FILES as NOV30_NOV27_SOURCE_FILES
+SOURCE_FILES += NOV30_NOV27_SOURCE_FILES
 
 
 def reviewed_additions(previous, current, precision):
+    from scripts.st_notice_boundary_20261130_nov27 import reviewed_boundary as nov30_nov27
+    review = nov30_nov27(previous, current, precision)
+    if review is not None:
+        return review
     from scripts.st_notice_boundary_20261130_nov26 import reviewed_boundary as nov30
     reviewed_nov30 = nov30(previous, current, precision)
     if reviewed_nov30 is not None:
