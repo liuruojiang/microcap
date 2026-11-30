@@ -1,37 +1,33 @@
-name: V1 fixed-session baseline failure comparison
+name: Exact November 27 catalog source review regression
 on:
   push:
     branches: [codex/microcap-fixed-session-v1-ci-20261130]
 permissions:
   contents: read
 jobs:
-  baseline:
+  contracts:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     env:
       TZ: Asia/Shanghai
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 3c5ed079246290c0ea15d03ec89710fc6aa9e393
+          ref: 2f081740ffbd56a6b7bd28bb98e1f2ec5d6272cc
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-      - name: Install identical test dependencies
+      - name: Install original test dependencies
         run: python -m pip install numpy 'pandas<3' requests matplotlib 'akshare==1.18.46' 'baostock==0.9.1' pytest hypothesis exchange-calendars
-      - name: Confirm exact baseline
-        run: test "$(git rev-parse HEAD)" = 3c5ed079246290c0ea15d03ec89710fc6aa9e393
-      - name: Reproduce candidate failure nodes on untouched baseline
-        shell: python
-        run: |
-          import subprocess, sys
-          nodes = ["tests/test_realtime_state_guard_20260915.py::test_fingerprint_scandir_actual_tree_digest_and_unlocked_exact","tests/test_realtime_state_guard_20260915.py::test_fingerprint_scandir_missing_fixed_and_tree_exact","tests/test_realtime_state_guard_20260915.py::test_fingerprint_scandir_full_bytes_not_size_or_mtime","tests/test_realtime_state_guard_20260915.py::test_fingerprint_scandir_lock_file_exact","tests/test_realtime_state_guard_20260915.py::test_fingerprint_scandir_empty_directory_is_part_of_digest","tests/test_realtime_state_guard_20260915.py::test_fingerprint_scandir_long_unicode_path_exact","tests/test_realtime_state_guard_20260915.py::test_fingerprint_scandir_runtime_function_identity_invalidates","tests/test_realtime_state_guard_20260915.py::test_fingerprint_scandir_full_post_inventory_rejects_new_path","tests/test_realtime_state_guard_20260915.py::test_fingerprint_scandir_no_per_tree_file_resolve","tests/test_realtime_state_guard_20260915.py::test_fingerprint_scandir_actual_symlink_rejected","tests/test_realtime_state_guard_20260915.py::test_fingerprint_scandir_fixed_linked_ancestor_rejected","tests/test_realtime_state_guard_20260915.py::test_fingerprint_scandir_unknown_reparse_is_not_reused","tests/test_realtime_state_guard_20260915.py::test_fingerprint_scandir_nondirectory_tree_fails_closed","tests/test_realtime_state_guard_20260915.py::test_fingerprint_scandir_pending_directory_redirect_rejected","tests/test_realtime_state_guard_20260915.py::test_fingerprint_parallel_each_file_once_bounded_eight","tests/test_realtime_state_guard_20260915.py::test_fingerprint_parallel_completion_order_cannot_change_digest","tests/test_realtime_state_guard_20260915.py::test_fingerprint_parallel_reader_exception_joins_owned_tasks","tests/test_microcap_v2_review_remediations.py::test_realtime_signal_rows_preserve_fallback_and_snapshot_provenance","tests/test_microcap_v2_review_remediations.py::test_generate_v2_0_outputs_keeps_atomic_stage_writable_in_long_worktree","tests/test_microcap_v2_review_remediations.py::test_generate_v2_3_outputs_keeps_atomic_stage_writable_in_long_worktree","tests/test_microcap_v2_review_remediations.py::test_generate_v2_5_outputs_keeps_atomic_stage_writable_in_long_worktree","tests/test_microcap_v2_review_remediations.py::test_generate_v2_3_outputs_rolls_back_existing_bundle_in_long_worktree","tests/test_microcap_v2_review_remediations.py::test_generate_v2_5_outputs_rolls_back_existing_bundle_in_long_worktree","tests/test_microcap_v2_review_remediations.py::test_immutable_seed_matches_exact_authority","tests/test_microcap_v2_review_remediations.py::test_manifest_verified_current_continuation_preserves_seed_economics","tests/test_microcap_v2_review_remediations.py::test_immutable_seed_rejects_one_byte_tampering[proxy_index]","tests/test_microcap_v2_review_remediations.py::test_immutable_seed_rejects_one_byte_tampering[costed_nav]","tests/test_microcap_v2_review_remediations.py::test_immutable_seed_rejects_one_byte_tampering[proxy_meta]","tests/test_microcap_v2_review_remediations.py::test_immutable_seed_rejects_one_byte_tampering[proxy_members]","tests/test_microcap_v2_review_remediations.py::test_immutable_seed_rejects_one_byte_tampering[proxy_turnover]","tests/test_microcap_v2_review_remediations.py::test_immutable_seed_rejects_one_byte_tampering[proxy_effective_members]","tests/test_microcap_v2_review_remediations.py::test_immutable_seed_rejects_rewritten_core_metadata_and_self_rehashed_authority","tests/test_microcap_v2_review_remediations.py::test_authenticated_current_snapshot_rejects_tail_or_metadata_byte_change[proxy_index]","tests/test_microcap_v2_review_remediations.py::test_authenticated_current_snapshot_rejects_tail_or_metadata_byte_change[costed_nav]","tests/test_microcap_v2_review_remediations.py::test_authenticated_current_snapshot_rejects_tail_or_metadata_byte_change[proxy_meta]","tests/test_microcap_v2_review_remediations.py::test_current_economic_history_cannot_hide_rewrite_behind_a_new_snapshot[proxy_index-close]","tests/test_microcap_v2_review_remediations.py::test_current_economic_history_cannot_hide_rewrite_behind_a_new_snapshot[costed_nav-return_net]"]
-          raise SystemExit(subprocess.call([sys.executable, "-B", "-m", "pytest", "-p", "no:cacheprovider", "--junitxml=baseline.xml", "-q", *nodes]))
-      - name: Preserve untouched baseline results
+      - name: Verify exact source review candidate
+        run: test "$(git rev-parse HEAD)" = 2f081740ffbd56a6b7bd28bb98e1f2ec5d6272cc
+      - name: Exact catalog and original boundary regression
+        run: python -B -m pytest -p no:cacheprovider tests/test_st_notice_boundary_20261130_nov27.py tests/test_st_notice_refresh.py tests/test_st_notice_boundary_20261117.py --junitxml=notice-regression.xml -q
+      - name: Preserve evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: fixed-session-baseline-failure-comparison
-          path: baseline.xml
+          name: d30-catalog-regression
+          path: notice-regression.xml
           if-no-files-found: warn
