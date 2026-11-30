@@ -99,12 +99,19 @@ def validate_history(frame: pd.DataFrame, start: date, end: date,
     return frame.sort_values("date").reset_index(drop=True)
 
 
-def _fetch_history(start: date, expected_date: date | None, providers, *, before_request=None) -> pd.DataFrame:
+def _fetch_history(start: date, expected_date: date | None, providers, *, before_request=None,
+                   archive_only: bool = False) -> pd.DataFrame:
     options = {"before_request": before_request} if before_request is not None else {}
     end = exchange_calendar.latest_completed_session(**options)
-    if expected_date is not None and expected_date != end:
+    if archive_only:
+        if type(expected_date) is not date or expected_date > end:
+            raise ValueError("Historical archive requires a completed exchange session")
+        end = expected_date
+    elif expected_date is not None and expected_date != end:
         raise RuntimeError(f"Expected calendar day {expected_date} differs from completed session {end}")
     sessions = exchange_calendar.sessions_for_day(end, **options)
+    if archive_only and end not in sessions:
+        raise ValueError("Historical archive target is not an exchange session")
     attempts = []
     for name, provider in providers:
         began = time.monotonic()
@@ -132,6 +139,13 @@ def fetch_delivery_history(start: date, expected_date: date | None = None) -> pd
     """Keep primary provider order; failures/invalid data try independently validated backups."""
     return _fetch_history(start, expected_date, (("eastmoney", eastmoney), ("sina_legacy", sina_legacy),
                                                 ("sina_static", sina_static), ("tencent", tencent)))
+
+
+def fetch_archive_history(start: date, session: date) -> pd.DataFrame:
+    """Read exact historical closes for archival evaluation only."""
+    return _fetch_history(start, session, (("eastmoney", eastmoney), ("sina_legacy", sina_legacy),
+                                          ("sina_static", sina_static), ("tencent", tencent)),
+                          archive_only=True)
 
 
 def preserve_existing_closes(history: pd.DataFrame, reference: pd.DataFrame,

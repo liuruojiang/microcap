@@ -24,6 +24,7 @@ from scripts.st_notice_evidence import evidence_source_files
 
 MANIFEST = "outputs/top100_delivery_manifest.json"
 CANDIDATE_MANIFEST = "outputs/top100_candidate_delivery_manifest.json"
+ARCHIVE_EVALUATION = "outputs/top100_archive_evaluation.json"
 LOCK = "outputs/top100_delivery.lock"
 BASE_PANEL = "microcap_top100_mom16_biweekly_live_v2_0_base_panel_refreshed.csv"
 AUTHORITY = "outputs/microcap_top100_mom16_biweekly_live_v2_0_base_frozen_tail_authority.json"
@@ -775,7 +776,8 @@ def recertify_validation_source(root: Path, expected_date: str) -> dict:
             lock.unlink()
 
 
-def validate_manifest(root: Path, report: dict, *, manifest_relative: str = MANIFEST) -> dict:
+def validate_manifest(root: Path, report: dict, *, manifest_relative: str = MANIFEST,
+                      require_current_signal: bool = False) -> dict:
     if (root / LOCK).exists():
         report["errors"].append("whole-delivery refresh is running or requires interrupted-run review")
     try:
@@ -785,6 +787,8 @@ def validate_manifest(root: Path, report: dict, *, manifest_relative: str = MANI
                 report["errors"].append(f"delivery manifest mismatch: {key}; run refresh-all")
         if manifest.get("status") != "complete":
             report["errors"].append("delivery refresh is incomplete")
+        if require_current_signal and manifest.get("current_signal_ready") is False:
+            report["errors"].append("dated archive requires current refresh")
     except (OSError, ValueError) as exc:
         report["errors"].append(f"missing/invalid whole-delivery manifest: {exc}")
     report["ok"] = not report["errors"]
@@ -825,7 +829,7 @@ def reusable_confirmed_today(root: Path, now: datetime | None = None) -> str | N
                 return None
             if current - verified > timedelta(minutes=15):
                 return None
-        report = validate_manifest(root, inspect_outputs(root, today))
+        report = validate_manifest(root, inspect_outputs(root, today), require_current_signal=True)
         return today if report["ok"] else None
     except (OSError, ValueError, TypeError, KeyError):
         return None
@@ -929,6 +933,72 @@ def validate_base_state_for_session(root: Path, expected_date: str) -> dict:
     return report
 
 
+def evaluate_shared_versions(root: Path, target: str, *, new_generation: bool = True) -> dict:
+    """Evaluate all versions from one authenticated base; never fetch a newer panel."""
+    before = input_hashes(root)
+    env = dict(os.environ, TOP100_REALTIME_REQUIRE_STATE="1",
+               TOP100_EVALUATION_SESSION=target, PYTHONDONTWRITEBYTECODE="1")
+    for version in COSTED:
+        subprocess.run(
+            [sys.executable, "-B", "-X", "utf8", f"microcap_top100_mom16_biweekly_live_v2_{version}.py"],
+            cwd=root, env=env, check=True,
+        )
+    if input_hashes(root) != before:
+        raise RuntimeError("Shared inputs changed during generation; rerun whole delivery")
+    return inspect_outputs(root, target, new_generation=new_generation)
+
+
+def evaluate_archive(root: Path, expected_date: str, candidate_sha: str,
+                     scoped_sources: dict | None = None) -> dict:
+    """Evaluate an exact, already prepared archival base in a dedicated checkout.
+
+    The receipt is separate from the current delivery manifest. The existing
+    pack-archive entry still performs its complete independent archive checks.
+    """
+    target = state._parse_date(expected_date)
+    if target is None or target.isoformat() != expected_date:
+        raise ValueError("An exact ISO exchange session is required")
+    state.validate_archive_session(target)
+    release = verify_candidate_release(root, candidate_sha)
+    lock = root / LOCK
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    handle = os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+    try:
+        with os.fdopen(handle, "w") as stream:
+            stream.write(str(os.getpid()))
+        status = dict(
+            expected_date=expected_date, archive_session=expected_date,
+            current_signal_ready=False, signal_ready=False,
+            scope="whole_workspace_archive_evaluation", release_sha=release,
+            formal_release_verified=False, sending="skipped", orders_placed=False,
+        )
+        write_manifest(root, dict(status, status="evaluating", ok=False),
+                       manifest_relative=ARCHIVE_EVALUATION)
+        try:
+            if scoped_sources is None:
+                base = state.validate_archive_state(root, target)
+                errors = list(base.get("errors", []))
+                errors.extend(state.validate_reference_summary(root, target))
+            else:
+                base = state.refresh_state(root, max_anchor_age_days=None, scoped_sources=scoped_sources,
+                                           archive_session=target)
+                errors = list(base.get("errors", []))
+            if not base.get("ok") or errors:
+                raise RuntimeError(f"Archive base does not match fixed session: {errors}")
+            report = evaluate_shared_versions(root, expected_date)
+            report.update(status)
+            report.update(status="complete" if report["ok"] else "blocked",
+                          verified_at=datetime.now(timezone.utc).isoformat())
+            write_manifest(root, report, manifest_relative=ARCHIVE_EVALUATION)
+            return report
+        except BaseException as exc:
+            write_manifest(root, dict(status, status="blocked", ok=False, errors=[str(exc)]),
+                           manifest_relative=ARCHIVE_EVALUATION)
+            raise
+    finally:
+        lock.unlink()
+
+
 def _refresh_all_unlocked(root: Path, *, candidate_sha: str | None = None, scoped_sources: dict | None = None) -> dict:
     if candidate_sha is None:
         release = verify_release(root)
@@ -952,12 +1022,7 @@ def _refresh_all_unlocked(root: Path, *, candidate_sha: str | None = None, scope
     aligned_base = validate_base_state_for_session(root, target)
     if not aligned_base["ok"]:
         raise RuntimeError(f"Base state does not match latest completed session: {aligned_base.get('errors')}")
-    before = input_hashes(root)
-    for v in COSTED:
-        subprocess.run([sys.executable, "-X", "utf8", f"microcap_top100_mom16_biweekly_live_v2_{v}.py"], cwd=root, check=True)
-    if input_hashes(root) != before:
-        raise RuntimeError("Shared inputs changed during generation; rerun whole delivery")
-    report = inspect_outputs(root, target, new_generation=candidate_sha is not None)
+    report = evaluate_shared_versions(root, target, new_generation=candidate_sha is not None)
     if independent_target(root) != target:
         raise RuntimeError("Completed session advanced during generation; rerun whole delivery")
     final_base = validate_base_state_for_session(root, target)
@@ -1002,15 +1067,15 @@ def refresh_all(root: Path, *, candidate_sha: str | None = None, scoped_sources:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("check", "refresh-all", "recertify-validation-source", "recertify-archive-source", "refresh-candidate", "check-candidate"))
+    parser.add_argument("command", choices=("check", "refresh-all", "recertify-validation-source", "recertify-archive-source", "refresh-candidate", "check-candidate", "evaluate-archive"))
     parser.add_argument("--expected-date")
     parser.add_argument("--candidate-sha")
     parser.add_argument("--scoped-config", type=Path)
     args = parser.parse_args(argv)
-    if (args.command in ("recertify-validation-source", "recertify-archive-source")) != (args.expected_date is not None):
-        parser.error("--expected-date is required only for source recertification commands")
-    candidate = args.command in ("refresh-candidate", "check-candidate")
-    if candidate != (args.candidate_sha is not None) or (args.scoped_config is not None and args.command not in ("refresh-candidate","refresh-all")):
+    if (args.command in ("recertify-validation-source", "recertify-archive-source", "evaluate-archive")) != (args.expected_date is not None):
+        parser.error("--expected-date is required for source recertification and archive evaluation")
+    candidate = args.command in ("refresh-candidate", "check-candidate", "evaluate-archive")
+    if candidate != (args.candidate_sha is not None) or (args.scoped_config is not None and args.command not in ("refresh-candidate","refresh-all","evaluate-archive")):
         parser.error("Candidate commands require --candidate-sha; --scoped-config is only for refresh commands")
     root = Path(__file__).resolve().parents[1]
     try:
@@ -1019,13 +1084,17 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "recertify-archive-source":
             from scripts.scoped_archive_source_revalidation import recertify
             report = recertify(root, args.expected_date)
+        elif args.command == "evaluate-archive":
+            config = json.loads(args.scoped_config.read_bytes()) if args.scoped_config else None
+            report = evaluate_archive(root, args.expected_date, args.candidate_sha, config)
         elif args.command == "refresh-candidate":
             config=json.loads(args.scoped_config.read_bytes()) if args.scoped_config else None
             report=refresh_all(root,candidate_sha=args.candidate_sha,scoped_sources=config)
         elif args.command == "check-candidate":
             release=verify_candidate_release(root,args.candidate_sha)
             target=independent_target(root)
-            report=validate_manifest(root,inspect_outputs(root,target,new_generation=True),manifest_relative=CANDIDATE_MANIFEST)
+            report=validate_manifest(root,inspect_outputs(root,target,new_generation=True),manifest_relative=CANDIDATE_MANIFEST,
+                                     require_current_signal=True)
             saved=json.loads((root/CANDIDATE_MANIFEST).read_bytes())
             if saved.get('release_sha')!=release or saved.get('formal_release_verified') is not False:
                 report['errors'].append('Candidate manifest commit/scope differs')
@@ -1039,7 +1108,7 @@ def main(argv: list[str] | None = None) -> int:
             release = verify_release(root)
             cached_target = reusable_confirmed_today(root)
             target = cached_target or independent_target(root)
-            report = validate_manifest(root, inspect_outputs(root, target))
+            report = validate_manifest(root, inspect_outputs(root, target), require_current_signal=True)
             report["errors"].extend(state.validate_reference_summary(root, state._parse_date(target)))
             report["date_proof_source"] = "unchanged_independent_today_close_proof_max_15min" if cached_target else "live_official_history_loader"
             report["release_sha"] = release

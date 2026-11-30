@@ -288,6 +288,65 @@ def test_shared_input_change_during_group_rejected(workspace, monkeypatch):
         delivery.refresh_all(workspace)
 
 
+def test_shared_versions_use_fixed_state_only_session(workspace, monkeypatch):
+    calls = []
+    def run(command, **kwargs):
+        assert kwargs["env"]["TOP100_REALTIME_REQUIRE_STATE"] == "1"
+        assert kwargs["env"]["TOP100_EVALUATION_SESSION"] == "2026-09-03"
+        assert kwargs["cwd"] == workspace and kwargs["check"]
+        calls.append(command[-1])
+    monkeypatch.setattr(delivery.subprocess, "run", run)
+    result = delivery.evaluate_shared_versions(workspace, "2026-09-03")
+    assert result["ok"], result["errors"]
+    assert calls == [f"microcap_top100_mom16_biweekly_live_v2_{v}.py" for v in delivery.COSTED]
+
+
+def test_current_delivery_blocks_date_rollover_without_recalculating_children(workspace, monkeypatch):
+    monkeypatch.setattr(delivery, "verify_release", lambda root: "release")
+    monkeypatch.setattr(delivery.state, "refresh_state", lambda *a, **kw: {"ok": True})
+    days = iter(("2026-09-03", "2026-09-04"))
+    monkeypatch.setattr(delivery, "independent_target", lambda root: next(days))
+    monkeypatch.setattr(delivery, "validate_base_state_for_session", lambda *a: {"ok": True, "errors": []})
+    monkeypatch.setattr(delivery.subprocess, "run", lambda *a, **kw: None)
+    with pytest.raises(RuntimeError, match="Completed session advanced"):
+        delivery.refresh_all(workspace)
+    assert json.loads((workspace / delivery.MANIFEST).read_bytes())["status"] == "blocked"
+
+
+@pytest.mark.parametrize("prepare", [False, True])
+def test_archive_uses_explicit_date_and_separate_receipt(workspace, monkeypatch, prepare):
+    certify(workspace)
+    previous = (workspace / delivery.MANIFEST).read_bytes()
+    monkeypatch.setattr(delivery, "verify_candidate_release", lambda *a: "a" * 40)
+    monkeypatch.setattr(delivery, "independent_target",
+                        lambda *a: pytest.fail("Archive must not request a new current target"))
+    monkeypatch.setattr(delivery.state, "validate_archive_session", lambda day: None)
+    monkeypatch.setattr(delivery.state, "validate_reference_summary", lambda *a: [])
+    monkeypatch.setattr(delivery.state, "validate_archive_state", lambda root, day: {"ok": True, "errors": []})
+    calls = []
+    def refresh(root, **kwargs):
+        assert kwargs["archive_session"] == date(2026, 9, 3)
+        assert kwargs["scoped_sources"] == {"example": True}
+        calls.append("prepare")
+        return {"ok": True, "errors": []}
+    monkeypatch.setattr(delivery.state, "refresh_state", refresh)
+    monkeypatch.setattr(delivery.subprocess, "run", lambda *a, **kw: calls.append(kw["env"]["TOP100_EVALUATION_SESSION"]))
+    result = delivery.evaluate_archive(workspace, "2026-09-03", "a" * 40,
+                                       {"example": True} if prepare else None)
+    assert calls == (["prepare"] if prepare else []) + ["2026-09-03"] * 3
+    assert result["ok"] and result["current_signal_ready"] is False
+    assert (workspace / delivery.MANIFEST).read_bytes() == previous
+    assert json.loads((workspace / delivery.ARCHIVE_EVALUATION).read_bytes())["archive_session"] == "2026-09-03"
+
+
+def test_dated_archive_manifest_allowed_for_restore_but_not_current(workspace):
+    report = certify(workspace)
+    delivery.write_manifest(workspace, {**report, "status": "complete", "current_signal_ready": False})
+    assert delivery.validate_manifest(workspace, delivery.inspect_outputs(workspace, "2026-09-03"))["ok"]
+    assert not delivery.validate_manifest(workspace, delivery.inspect_outputs(workspace, "2026-09-03"),
+                                          require_current_signal=True)["ok"]
+
+
 @pytest.mark.parametrize("content", ["", "date\nnot-a-date\n", "date\n2026-09-03\n2026-09-03\n", "date\n2026-09-03\n2026-09-02\n"])
 def test_bad_date_streams_fail_closed(tmp_path, content):
     path = tmp_path / "stream.csv"
