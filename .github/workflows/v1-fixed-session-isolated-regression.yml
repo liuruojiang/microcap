@@ -1,0 +1,32 @@
+name: V1 fixed-session isolated regression
+on:
+  push:
+    branches: [codex/microcap-fixed-session-v1-ci-20261130]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TZ: Asia/Shanghai
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install original test dependencies
+        run: python -m pip install numpy 'pandas<3' requests matplotlib 'akshare==1.18.46' 'baostock==0.9.1' pytest hypothesis exchange-calendars
+      - name: Confirm exact strategy candidate
+        run: |
+          git diff --exit-code ea374c1cc5d606faba88ad2f45909220b3e2c2f0 -- microcap_top100_mom16_biweekly_live_v2_0.py scripts/index_history_preflight.py scripts/realtime_state_bundle.py scripts/top100_delivery.py tests/test_index_history_preflight.py tests/test_top100_delivery.py
+      - name: Delivery and history regressions
+        run: python -B -m pytest -p no:cacheprovider tests/test_top100_delivery.py tests/test_index_history_preflight.py tests/test_top100_cloud_delivery.py --junitxml=regression.xml -q
+      - name: Preserve regression evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fixed-session-regression
+          path: regression.xml
+          if-no-files-found: warn
