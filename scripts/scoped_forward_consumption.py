@@ -159,6 +159,18 @@ def _history(before,after,column,end,*,turnover=False):
         # The original native close event may acquire its first return date in
         # the following segment. No execution or turnover count is rewritten.
         pending=old.return_start_date.isna()
+        # A sealed historical close may already have an empty return-start
+        # field. Keeping it empty does not assign a date to that event. These
+        # rows still have to match the full frozen turnover record below.
+        preserved_close=(
+            old.execution_timing.eq('close')
+            & old.execution_date.lt(pd.Timestamp(end))
+            & old.rebalance_date.eq(old.execution_date)
+            & old.constraint_trade_date.eq(old.execution_date)
+            & old.effective_date.eq(old.execution_date)
+            & new.return_start_date.isna()
+        )
+        pending &= ~preserved_close
         if pending.any():
             if (old.loc[pending,'execution_date']!=pd.Timestamp(end)).any():
                 raise ValueError('Unresolved historical turnover predates the bridge')
