@@ -1,0 +1,10 @@
+{
+  "url": "https://pdf.dfcfw.com/pdf/H2_AN202611251832040112_1.pdf",
+  "actual_url": "https://pdf.dfcfw.com/pdf/H2_AN202611251832040112_1.pdf",
+  "http_status": 200,
+  "raw_sha256": "f03ac63bb98f44bbd5b49b4364a0fc23ecd2ba5553f95fb2399d44c60361c2ed",
+  "bytes": 128895,
+  "tls_verification": true,
+  "observed_start": "2026-11-30T01:45:06.902744+00:00",
+  "observed_end": "2026-11-30T01:45:08.395388+00:00"
+}
