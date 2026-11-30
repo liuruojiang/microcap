@@ -248,6 +248,24 @@ def test_history_pending_close_first_return_rules_are_unchanged(monkeypatch,stat
     assert csv(before)==old_raw and csv(after)==new_raw
 
 
+def test_history_preserves_sealed_historical_blank_close_without_assigning_it():
+    before=pd.concat([dated_turnover(),dated_turnover()],ignore_index=True)
+    dates=['2026-11-12','2026-11-26']
+    for field in ('rebalance_date','constraint_trade_date','execution_date','effective_date'):
+        before[field]=dates
+    before['return_start_date']=None
+    after=before.copy()
+    old_raw=csv(before)
+    m._history(old_raw,csv(after),'rebalance_date','2026-11-26',turnover=True)
+    after.loc[0,'return_start_date']='2026-11-13'
+    with pytest.raises(ValueError,match='predates the bridge'):
+        m._history(old_raw,csv(after),'rebalance_date','2026-11-26',turnover=True)
+    after.loc[0,'return_start_date']=None
+    after.loc[0,'entry_count']+=1
+    with pytest.raises(AssertionError):
+        m._history(old_raw,csv(after),'rebalance_date','2026-11-26',turnover=True)
+
+
 @pytest.mark.parametrize('change',['calendar_day','turnover_count','cost','member'])
 def test_history_midnight_compatibility_never_allows_economic_or_member_rewrites(change):
     if change=='member':
