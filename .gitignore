@@ -38,6 +38,18 @@ _poe_sandbox_clean/
 outputs/
 quant_param_scan_runs/
 
+# Generated research copies, never add new archives/test worktrees to Git.
+/research_reports/**/outputs/
+/research_reports/**/.microcap_index_cache/
+/research_reports/**/daily_outputs/
+/research_reports/**/disposable/
+/research_reports/**/pytest_*/
+/research_reports/**/*.zip
+/research_reports/**/*.tar
+/research_reports/**/*.tar.gz
+/research_reports/**/*.7z
+/research_reports/**/*.log
+
 # Reviewed historical delivery/replay archives, retained locally (2026-11-05).
 # Reusable scripts and audit summaries are explicitly tracked; raw copies are not.
 /backups/

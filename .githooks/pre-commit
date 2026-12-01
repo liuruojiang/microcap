@@ -1,0 +1,2 @@
+#!/bin/sh
+exec python -B scripts/storage_git_guard.py
