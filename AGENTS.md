@@ -49,6 +49,12 @@ Use this repo-local file as the source of workspace guidance for the Top100 micr
 - Keep remote `origin = git@github.com:liuruojiang/microcap.git` unless the user asks otherwise.
 - Use the configured Git credential or SSH setup for this machine; do not hard-code a user-specific SSH key path in repo instructions.
 
+# Storage Lifecycle (2026-11-30)
+
+- Follow `docs/storage_lifecycle.md` for retention and cleanup. Preserve current official state, original ST evidence, approved lineage and required recovery nodes. Retain only one verified copy of unchanged artifacts; keep research decisions, required candidate daily streams, reproducibility inputs and audit proofs; do not create indefinite duplicate worktrees or output bundles.
+- Finalized disposable artifacts must be explicitly registered with retained proof and expiration at the end of each research/maintenance task. At least weekly, after formal delivery succeeds and no other writer is active, run `scripts/storage_lifecycle.ps1 -Mode Plan`, then approved `-Mode Apply`; do not use an age-only recursive sweep. Old backup copies can be consolidated using `scripts/archive_storage_backup.ps1` only after verifying the exact retained archive.
+- Before staging/committing changes, avoid generated archives, logs, research intermediates and data copies; run `python -B scripts/storage_git_guard.py` against the staged diff. Existing large official fixtures and new necessary large files require a separate reviewed decision. Do not rewrite Git history or bypass the guard as ordinary maintenance.
+
 # Production Email Deployment Gate
 
 - Whole-workspace synchronization is NOT complete when only Git, a cloud run, or `realtime_state_bundle.py validate` passes. That validator covers base state only.
