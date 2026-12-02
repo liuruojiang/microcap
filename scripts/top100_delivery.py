@@ -1017,17 +1017,20 @@ def registered_scoped_sources(root: Path) -> dict | None:
         return None
     target = independent_target(root)
     matches = []
+    registration_exists = False
     for digest in stages:
         prefix = f"{imports}/{digest}/"
         # Imports without a registered configuration remain opt-in on legacy roots.
         config_path = bound(root, prefix + "consumer-config.json")
-        if not config_path.exists() and adoption is None:
+        if config_path.exists():
+            registration_exists = True
+        elif adoption is None:
             continue
         receipt = json.loads(bound(root, prefix + "receipt.json").read_bytes())
         if receipt["target"] != target:
             continue
         matches.append((digest, config_path, receipt))
-    if not matches and adoption is None:
+    if not matches and adoption is None and not registration_exists:
         return None
     if len(matches) > 1:
         raise ValueError(f"Multiple staged scoped inputs for {target}; reconcile their identities and use --scoped-config")

@@ -86,6 +86,21 @@ def test_unscoped_workspace_with_no_registered_inputs_keeps_native_route(tmp_pat
     assert delivery.registered_scoped_sources(tmp_path) is None
 
 
+def test_fresh_receiver_with_only_prior_registration_requires_current_sources(tmp_path, monkeypatch):
+    monkeypatch.setattr(delivery, "independent_target", lambda _: "2026-12-02")
+    stage(tmp_path, "2026-12-01", "a" * 64)
+    with pytest.raises(ValueError, match="verified 2026-12-02 preparation"):
+        delivery.registered_scoped_sources(tmp_path)
+
+
+def test_legacy_receiver_with_only_unregistered_import_keeps_original_route(tmp_path, monkeypatch):
+    monkeypatch.setattr(delivery, "independent_target", lambda _: "2026-12-02")
+    digest = "a" * 64
+    stage(tmp_path, "2026-12-01", digest)
+    (tmp_path / ".microcap_index_cache/local_input_imports" / digest / "consumer-config.json").unlink()
+    assert delivery.registered_scoped_sources(tmp_path) is None
+
+
 @pytest.mark.parametrize("last", ["000000", "999999"])
 def test_duplicate_or_outside_effective_member_is_rejected(last):
     roster = [f"{n:06d}" for n in range(300)]
