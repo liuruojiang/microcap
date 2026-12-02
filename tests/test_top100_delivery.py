@@ -76,7 +76,7 @@ def workspace(tmp_path, monkeypatch):
     contract_target.write_bytes(contract_source.read_bytes())
     daily = "date,return_net,nav_net\n2026-09-02,0.01,1.01\n2026-09-03,0.02,1.0302\n"
     for name in (*delivery.BASE_FILES.values(), delivery.BASE_PANEL):
-        write(tmp_path, f"outputs/{name}", daily)
+        write(tmp_path, f"outputs/{name}", "{}" if name == delivery.BASE_FILES["proxy_meta"] else daily)
     member_lines = ["rebalance_date,rank,symbol,name,market_cap"]
     for day in ("2026-08-20", "2026-09-03"):
         member_lines.extend(

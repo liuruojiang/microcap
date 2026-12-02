@@ -225,6 +225,29 @@ def consume_sources(**kwargs):
     return _consume(**kwargs,allow_forward=True)
 
 
+def _check_effective_members(effective, symbols):
+    members = set(effective)
+    if len(effective) != 100 or len(members) != 100 or not members <= set(symbols):
+        raise ValueError('Scoped maintenance requires 100 unique actually executed members inside its roster')
+
+
+def checked_prior_adoption(root, proxy):
+    active = sources.bound(root, ACTIVE)
+    binding = proxy.get('scoped_metadata_adoption')
+    if binding is None and not active.exists():
+        return None
+    raw = active.read_bytes() if active.is_file() else None
+    if raw is None or binding != dict(path=ACTIVE, sha256=sources.sha(raw)):
+        raise ValueError('Existing scoped adoption and proxy binding differ')
+    marker = json.loads(raw)
+    current_ref = list(resolve_archive_reference(root))
+    if (marker.get('schema') != 'native_scoped_metadata_adoption_v1' or marker.get('status') != 'complete'
+            or not proxy.get('end_date') or marker.get('target') != proxy['end_date']
+            or not all(current_ref) or marker.get('authority') != current_ref):
+        raise ValueError('Existing scoped adoption differs from the current archive/anchor; restore its verified predecessor in an isolated receiver')
+    return marker
+
+
 def _consume(*, root, base, args, paths, panel_path, target, config,allow_forward=False):
     """Earn a forward state from a complete staged source run, never a full rebuild."""
     global _CONTEXT
@@ -247,14 +270,16 @@ def _consume(*, root, base, args, paths, panel_path, target, config,allow_forwar
     if json.loads(sources.bound(root,relative_stage+'/manifest.json').read_bytes()) != manifest:
         raise ValueError('Native staged manifest differs from immutable source bundle')
     staged_receipt=json.loads(sources.bound(root,relative_stage+'/receipt.json').read_bytes())
-    if (staged_receipt.get('status')!='native_sources_staged'
+    if (staged_receipt.get('status')!='native_sources_staged' or staged_receipt.get('target')!=target
             or staged_receipt.get('source_bundle_sha256')!=config['bundle_sha256']
             or staged_receipt.get('files')!=manifest['files']
             or staged_receipt.get('production_pointers_changed') is not False
-            or staged_receipt.get('native_late_adoption_required') is not True):
+            or staged_receipt.get('native_late_adoption_required') is not True
+            or staged_receipt.get('final_strategy_delivery') is not False):
         raise ValueError('Independent native staged-source readback receipt is incomplete')
     receipt, name_path = checked_producer(source, config, manifest)
     prior_raw = paths['proxy_meta'].read_bytes(); prior = json.loads(prior_raw)
+    checked_prior_adoption(root, prior)
     current_end = str(pd.Timestamp(base.read_csv_last_date(args.index_csv)).date())
     same_anchor=False
     if current_end == target:
@@ -280,8 +305,7 @@ def _consume(*, root, base, args, paths, panel_path, target, config,allow_forwar
     observed[panel_path] = panel_path.read_bytes()
     source_plan = sources.plan_adoption(root, stage / 'root', manifest, consumed=consumed, observed=observed)
     effective = base._continuation_members_at_bridge(paths, pd.Timestamp(current_end))
-    if len(effective) != 100 or len(set(effective)) != 100 or not set(effective) <= set(manifest['symbols']):
-        raise ValueError('Scoped maintenance excludes an actually executed member')
+    _check_effective_members(effective, manifest['symbols'])
     old_ref = resolve_archive_reference(root)
     chain, specs = original_notice_chain(source, old_ref, target)
     if chain['authority'] != list(resolve_archive_reference(source)):
@@ -542,8 +566,7 @@ def scoped_transport_files(root):
         if ref not in transported:
             files.update(source_closure(root,*ref));transported.add(ref)
     effective=pd.read_csv(root/'outputs/microcap_top100_mom16_biweekly_live_v2_0_base_proxy_effective_members.csv',dtype={'symbol':str})
-    if len(effective)!=100 or not set(effective.symbol)<=set(symbols):
-        raise ValueError('Actual executed members escape the maintained metadata scope')
+    _check_effective_members(effective.symbol.tolist(), symbols)
     import microcap_top100_mom16_biweekly_live_v2_0 as v
     from scripts.scoped_same_anchor import validate,archived_receipt_files
     paths={key:root/name for key,name in (

@@ -999,6 +999,51 @@ def evaluate_archive(root: Path, expected_date: str, candidate_sha: str,
         lock.unlink()
 
 
+def registered_scoped_sources(root: Path) -> dict | None:
+    """Resolve an independently staged, dated input before any notice mutation."""
+    from scripts.scoped_native_consumer import checked_prior_adoption
+    from scripts.scoped_source_consumer import bound
+
+    proxy_path = bound(root, "outputs/" + BASE_FILES["proxy_meta"])
+    proxy = json.loads(proxy_path.read_bytes()) if proxy_path.is_file() else {}
+    adoption = checked_prior_adoption(root, proxy)
+
+    imports = ".microcap_index_cache/local_input_imports"
+    directory = bound(root, imports)
+    stages = []
+    if directory.is_dir():
+        stages = sorted(entry.name for entry in directory.iterdir() if re.fullmatch(r"[0-9a-f]{64}", entry.name))
+    if not stages and adoption is None:
+        return None
+    target = independent_target(root)
+    matches = []
+    for digest in stages:
+        prefix = f"{imports}/{digest}/"
+        # Imports without a registered configuration remain opt-in on legacy roots.
+        config_path = bound(root, prefix + "consumer-config.json")
+        if not config_path.exists() and adoption is None:
+            continue
+        receipt = json.loads(bound(root, prefix + "receipt.json").read_bytes())
+        if receipt["target"] != target:
+            continue
+        matches.append((digest, config_path, receipt))
+    if not matches and adoption is None:
+        return None
+    if len(matches) > 1:
+        raise ValueError(f"Multiple staged scoped inputs for {target}; reconcile their identities and use --scoped-config")
+    if not matches or not matches[0][1].is_file():
+        raise ValueError(f"Scoped refresh requires a verified {target} preparation; register it or use --scoped-config")
+    digest, config_path, receipt = matches[0]
+    config = json.loads(config_path.read_bytes())
+    if (receipt.get("status") != "native_sources_staged" or receipt.get("source_bundle_sha256") != digest
+            or receipt.get("production_pointers_changed") is not False
+            or receipt.get("native_late_adoption_required") is not True
+            or receipt.get("final_strategy_delivery") is not False
+            or config.get("schema") != "microcap_native_scoped_consumer_v1" or config.get("bundle_sha256") != digest):
+        raise ValueError(f"Registered scoped input differs from its native staging receipt for {target}")
+    return config
+
+
 def _refresh_all_unlocked(root: Path, *, candidate_sha: str | None = None, scoped_sources: dict | None = None) -> dict:
     if candidate_sha is None:
         release = verify_release(root)
@@ -1014,6 +1059,8 @@ def _refresh_all_unlocked(root: Path, *, candidate_sha: str | None = None, scope
     archive_ancestry = pending_ancestry(predecessor)
     write_manifest(root, {"status": "refreshing", "verified_at": datetime.now(timezone.utc).isoformat(), **archive_ancestry},
                    manifest_relative=manifest_relative)
+    if scoped_sources is None:
+        scoped_sources = registered_scoped_sources(root)
     options = {"scoped_sources": scoped_sources} if scoped_sources is not None else {}
     base_report = state.refresh_state(root, max_anchor_age_days=None, **options)
     if not base_report.get("ok"):
