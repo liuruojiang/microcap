@@ -131,10 +131,30 @@ EXACT_FUTURE_STRUCTURE_300535 = dict(symbol='300535', announcement_id='AN2026111
     pdf_url='https://pdf.dfcfw.com/pdf/H2_AN202611191831863289_1.pdf',
     pdf_sha256='ec89866dd9e9b58f0adf1686b2b52743eda8db75351fd86520cfabef1f1b7f59', pdf_bytes=139726)
 
+# Exact issuer-approved future unlock, read from notice 2026-043.
+# The supplier leaves the zero post-unlock restricted balance unreported.
+EXACT_FUTURE_STRUCTURE_603900 = dict(symbol='603900', announcement_id='AN202612011832257289',
+    provider_notice_date='2026-12-02', total_shares=342903840,
+    row_sha256_by_day={'2026-12-07': '8864976ab0750a6fd1223d27269cab5369a4fe5d9b0e28c1245470e076e8d36d'},
+    pdf_url='https://pdf.dfcfw.com/pdf/H2_AN202612011832257289_1.pdf',
+    pdf_sha256='e65cbf20c52c89e5bd949b0057eae4b4650a780be9147d417b26b2ee7cb166fa', pdf_bytes=172938, catalog_limited_unreported_after=True)
+
+
+# The issuer settled treasury shares on December 1. Its December 2
+# disclosure confirms the same total and remains a post-close observation.
+EXACT_LATE_STRUCTURE_301355 = dict(symbol='301355', announcement_id='AN202612011832263623',
+    provider_notice_date='2026-12-02', total_shares=195097928,
+    row_sha256_by_day={'2026-12-01': 'd85b54b534bdb43a7a9eaed09156bd532f0b78d48c91057c7319d8f87d524c92'},
+    pdf_url='https://pdf.dfcfw.com/pdf/H2_AN202612011832263623_1.pdf',
+    pdf_sha256='b090eeca17995bcd8a8cd88ee48962c9f8e74f6ff904eec8bab3200d439183d6',
+    pdf_bytes=181705, allow_late_target_observation=True)
+
+
 FUTURE_STRUCTURE_REVIEWS = {
     review['symbol']: review for review in (
         EXACT_FUTURE_STRUCTURE_000663, EXACT_FUTURE_STRUCTURE_002858,
         EXACT_FUTURE_STRUCTURE_301429, EXACT_FUTURE_STRUCTURE_300535,
+        EXACT_FUTURE_STRUCTURE_603900, EXACT_LATE_STRUCTURE_301355,
     )
 }
 
@@ -763,6 +783,7 @@ def verify_dated_window(manifest, *, symbol, previous_day, end, previous_candida
         later_review=dict(row=row)
         later_plan=dict(date=review['date'],total_shares_10k=str(Decimal(review['after_total_shares'])/10000))
     future_structure_rows=[];current_structure_rows=[];reviewed_structure_rows=[];optional_structure_plans=[]
+    late_target_structure=None
     review=_structure_review(symbol)
     if 'later_structure_documents' in files:
         # A later provider date can become an observed zero-total-change
@@ -772,7 +793,7 @@ def verify_dated_window(manifest, *, symbol, previous_day, end, previous_candida
         docs=files['later_structure_documents']
         need(len(docs)==1 and docs[0].get('announcement_id')==review['announcement_id'],
              'future structure document inventory differs')
-        pdf,_=n._artifact(docs[0],bound,url=review['pdf_url'],params={},end=end,now=now)
+        pdf,pdf_receipt=n._artifact(docs[0],bound,url=review['pdf_url'],params={},end=end,now=now)
         need(_sha(pdf)==review['pdf_sha256'] and len(pdf)==review['pdf_bytes']
              and pdf.startswith(b'%PDF-') and b'%%EOF' in pdf[-1024:],'future structure issuer document differs')
         for page,entry in enumerate(files['unfiltered'],1):
@@ -800,18 +821,31 @@ def verify_dated_window(manifest, *, symbol, previous_day, end, previous_candida
                          and row['NOTICE_DATE'][:10]==review['provider_notice_date']
                          and n.amount(row['TOTAL_SHARES'])==review['total_shares']==dated_total*10000
                          and n.integer(row['TOTAL_SHARES_CHANGE'])==0
-                         and n.amount(row['LIMITED_SHARES'])+n.amount(row['UNLIMITED_SHARES'])==review['total_shares']
+                         and ((review.get('catalog_limited_unreported_after') and row['LIMITED_SHARES'] is None
+                               and n.amount(row['UNLIMITED_SHARES'])==review['total_shares'])
+                              or (row['LIMITED_SHARES'] is not None
+                                  and n.amount(row['LIMITED_SHARES'])+n.amount(row['UNLIMITED_SHARES'])==review['total_shares']))
                          and Decimal(str(row['LIMITED_SHARES_CHANGE']))+Decimal(str(row['UNLIMITED_SHARES_CHANGE']))==0,
                          'future structure exact row/total differs')
+                    if ds<=end<review['provider_notice_date']:
+                        need(review.get('allow_late_target_observation') is True and ds==end
+                             and late_target_structure is None and later_review is None
+                             and before==dated_total and n.integer(row['LIMITED_SHARES_CHANGE'])==0
+                             and n.integer(row['UNLIMITED_SHARES_CHANGE'])==0
+                             and n.clock(pdf_receipt['http_start'])>=datetime.fromisoformat(
+                                 review['provider_notice_date']+'T00:00:00+08:00'),
+                             'late target structural observation does not meet the exact neutral review')
+                        late_target_structure=dict(row=row)
                     reviewed_structure_rows.append(row)
                     (future_structure_rows if ds>end else current_structure_rows).append(row)
         need(len(reviewed_structure_rows)==len(review['row_sha256_by_day']) and {r['END_DATE'][:10] for r in reviewed_structure_rows}==set(review['row_sha256_by_day']),
              'future structure exact reviewed inventory differs')
         optional_structure_plans=[dict(date=ds,total_shares_10k=str(Decimal(review['total_shares'])/10000))
                                   for ds in sorted(review['row_sha256_by_day']) if ds>end]
-    unfiltered=n._em_inventory(files['unfiltered'],bound,symbol,end,False,now,approved_event=later_review,
+    unfiltered=n._em_inventory(files['unfiltered'],bound,symbol,end,False,now,
+                              approved_event=later_review or late_target_structure,
                               reviewed_future_rows=future_structure_rows)
-    bounded=n._em_inventory(files['bounded'],bound,symbol,end,True,now)
+    bounded=n._em_inventory(files['bounded'],bound,symbol,end,True,now,approved_event=late_target_structure)
     need([r for r in unfiltered if n._em_date(r['END_DATE'])<=t]==bounded,'bounded/full event inventory differs')
     future=[r for r in unfiltered if n._em_date(r['END_DATE'])>t
             and (later_review is None or r!=later_review['row']) and r not in future_structure_rows]
@@ -971,6 +1005,11 @@ def verify_dated_window(manifest, *, symbol, previous_day, end, previous_candida
     if corroboration is not None:facts['quote_dated_corroboration']=corroboration
     if structure_events:facts['structure_events']=structure_events
     if structure_reobservations:facts['structure_reobservations']=structure_reobservations
+    if late_target_structure is not None:
+        facts['target_structure_observed_after_close']=dict(
+            announcement_id=review['announcement_id'],provider_notice_date=review['provider_notice_date'],
+            issuer_document_sha256=review['pdf_sha256'],unchanged_total_shares=review['total_shares'],
+            execution_or_legal_effect_not_asserted=True)
     if future_structure_rows:
         facts['future_structure_not_consumed']=dict(announcement_id=_structure_review(symbol)['announcement_id'],
             provider_dates=sorted(r['END_DATE'][:10] for r in future_structure_rows),

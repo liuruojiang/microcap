@@ -920,6 +920,21 @@ NOV12_688511_SHARE_SOURCE_REVIEW = {
     },
 }
 
+# Preserve the complete 26-Nov seed while accepting the two reviewed
+# zero-total December disclosures in the successor reader.
+NOV26_DEC01_SHARE_SOURCE_REVIEW = {
+    "revision": "exact_20261126_archive_december_share_reader",
+    "stock_fingerprint_sha256": "422dc34d99c48fbeb6a875a90805d0d508a5f5edfaba84c915187190a43e22be",
+    "file_count": 16325,
+    "data_sha256": "b3c1b5c1da99e34614b75f8c2a95b698a11300c62599f2f3910364e25af1e2d6",
+    "changes": {
+        "scripts/share_change_source.py": (
+            "eca35fb9465e8a5aaad9b5fc7b64cfffa9a5467aa7dbe8bbf29f7eb6326b2a38",
+            "073135a4f44ff4476c012ec2adf410495a9fa51988f61ccca7069d3db529a3ce",
+        ),
+    },
+}
+
 
 def stock_input_evidence_matches_validated_source(recorded, current, *, root=None) -> bool:
     """Compare freshly computed inputs; allow only the exact reviewed old code.
@@ -960,7 +975,8 @@ def stock_input_evidence_matches_validated_source(recorded, current, *, root=Non
                    SEALED_BASIS_CACHE_N9_SOURCE_REVIEW,FORWARD_CONSUMPTION_D5_SOURCE_REVIEW,
                    FORWARD_CONSUMPTION_N9_SOURCE_REVIEW,TOTAL_NEUTRAL_SHARE_D5_SOURCE_REVIEW,
                    TOTAL_NEUTRAL_SHARE_LEGACY_N9_SOURCE_REVIEW,TOTAL_NEUTRAL_SHARE_NATIVE_N9_SOURCE_REVIEW,
-                   NOV12_ARCHIVE_SHARE_SOURCE_REVIEW, NOV12_688511_SHARE_SOURCE_REVIEW):
+                   NOV12_ARCHIVE_SHARE_SOURCE_REVIEW, NOV12_688511_SHARE_SOURCE_REVIEW,
+                   NOV26_DEC01_SHARE_SOURCE_REVIEW):
         if identity != review["stock_fingerprint_sha256"]:
             continue
         if review is not VALIDATION_SOURCE_REVIEW and (
@@ -972,6 +988,14 @@ def stock_input_evidence_matches_validated_source(recorded, current, *, root=Non
                 (old[name], new[name]) == tuple(review["changes"][name])
                 for name in changed):
             return True
+        # Keep the approved 688511 archive readable after the same source-only
+        # reader update. Its exact archived data fingerprint still applies.
+        share = "scripts/share_change_source.py"
+        if review is NOV12_688511_SHARE_SOURCE_REVIEW and changed == allowed == {share}:
+            original, previous = review["changes"][share]
+            november_reader, december_reader = NOV26_DEC01_SHARE_SOURCE_REVIEW["changes"][share]
+            if previous == november_reader and (old[share], new[share]) == (original, december_reader):
+                return True
     from scripts.scoped_archive_source_revalidation import stock_compatible
     return stock_compatible(recorded, current, root)
 
