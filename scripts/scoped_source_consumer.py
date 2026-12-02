@@ -31,11 +31,12 @@ NOV24_PRODUCER = '106e2046e81f8963db2ecd9fc063b5e193d775ff'
 NOV26_688511_PRODUCER = '0051d4c185e3c695494c7fc9486934fc4d987805'
 NOV27_NOTICE_PRODUCER = '163f208187f5e84232b05c9f54f84fed95d88e38'
 NOV30_NOTICE_PRODUCER = '69189be6aa72d68c8ae9bb71eb28f5fa5b57778f'
+DEC01_SHARE_PRODUCER = 'ff18aa5e1284d2a7148e18e2d962bd8f1fd50532'
 PRODUCERS = frozenset({PRODUCER,'d09b53af78767370a7ecb2bf4ebe6e3527d2eacc','075949e609d2c403214379d949672a192a16e649','52214f002a8b83ab602a90fd40cc48336a7ce51a','cbc3bd6c57a9b1abd556c2742f8b72a7118faad3','7c7e2954cd1945bbd75037f8cd144f8f95407598','f2ded1092aa11a1061b52aaf468ebcd5d2ce17a5','e3c855f980e503372fd9fc4268aeea2aa4b5aeeb','ae439a1eec4dae5729483f43356473bcb9b1dff1','706af7ea9186bdb9b3948738deb5a5afda7a331e',
     'a016ce27ea86fca1fa0b5199f802b198c0ed99de','be89e87a0da728b27be0308d7c4c9e57a212b815',
     'f6970d665d5c7a39b37c866cf13dc3d4cb8fdcc5', NOV23_PRODUCER, NOV24_PRODUCER,
     '3fe2e15ee9e3f2ee7e25bbc328479f1fd9910d36',
-    'd2d15cbaf5763333c74239b1ded3d1ac467adb3c', NOV26_688511_PRODUCER, NOV27_NOTICE_PRODUCER, NOV30_NOTICE_PRODUCER,
+    'd2d15cbaf5763333c74239b1ded3d1ac467adb3c', NOV26_688511_PRODUCER, NOV27_NOTICE_PRODUCER, NOV30_NOTICE_PRODUCER, DEC01_SHARE_PRODUCER,
     '3344e403ff01e17ef45b745a704a240e0917720b'})
 ARCHIVED_PROOF_READER = (
     'a9ee19c96df52517d45b0d7e56f82a4b7c924cdaaa72f2818c0a32f7d772a83e',
@@ -212,6 +213,13 @@ def validate_source_contract(root, manifest):
         prior = review[share_name]
         nov24_successors.append({**review, share_name: (prior[0], nov24[1])})
     reviews = (*reviews, *nov24_successors)
+    # Only the exact two unchanged-total December observations extend this parser.
+    dec01 = (nov24[1], '073135a4f44ff4476c012ec2adf410495a9fa51988f61ccca7069d3db529a3ce')
+    dec01_successors = [{share_name: dec01}]
+    for review in nov24_successors:
+        prior = review[share_name]
+        dec01_successors.append({**review, share_name: (prior[0], dec01[1])})
+    reviews = (*reviews, *dec01_successors)
     if changed and not any(changed==set(review) and all((old[n],current[n])==pair for n,pair in review.items()) for review in reviews):
         raise ValueError('Unreviewed scoped source consumer code successor')
     return current
