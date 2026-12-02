@@ -97,7 +97,7 @@ def test_refresh_passes_verified_file_to_native_and_checks_installed_state(prepa
 
 @pytest.mark.parametrize("fault,expected", [
     ("stale","No registered"), ("ambiguous","Multiple"),("config-sha","bundle identity"),
-    ("scope-299","manifest"),("receipt-role","role"),("receipt-date","verified scoped"),
+    ("scope-299","manifest"),("receipt-role","role"),("receipt-date","dates disagree"),
     ("membership","100 unique"),("duplicate","100 unique"),
     ("pointer-bytes","archive/anchor"),("partial-marker","archive/anchor"),
     ("orphaned-active","binding"),("after-refresh","did not install"),
@@ -173,3 +173,56 @@ def test_powershell_launches_separate_gate_processes_from_selected_receiver(tmp_
     assert [r[0] for r in rows] == [["refresh-all"],["check"]]
     assert rows[0][1] != rows[1][1]
     assert all(Path(r[2]) == scripts.parent for r in rows)
+
+
+@pytest.mark.parametrize("case", ["unregistered", "ambiguous", "config-disappeared", "receipt-only",
+                                 "manifest-only", "interrupted-tree", "busy-import", "linked-stage"])
+def test_first_adoption_never_downgrades_incomplete_or_changing_preparations(prepared, monkeypatch, case):
+    root, _, _, stage, _ = prepared
+    (root/scoped_native_consumer.ACTIVE).unlink()
+    (root/"outputs"/top100_delivery.BASE_FILES["proxy_meta"]).unlink()
+    folder, config, _ = stage()
+    calls=[]
+    monkeypatch.setattr(launcher, "native", lambda root,*args:calls.append(args))
+    if case == "ambiguous":
+        _, second, _ = stage(salt=1)
+        second.unlink()
+    elif case == "busy-import":
+        with launcher.registration_snapshot(root), pytest.raises(OSError):
+            launcher.run(root)
+        assert not calls
+        return
+    elif case == "config-disappeared":
+        original=launcher.local_kind
+        def disappear(path):
+            if path == config:
+                config.unlink()
+            return original(path)
+        monkeypatch.setattr(launcher, "local_kind", disappear)
+    elif case == "linked-stage":
+        linked = folder.with_name("b"*64)
+        if os.name == "nt":
+            subprocess.run(["cmd", "/d", "/c", "mklink", "/j", str(linked), str(folder)], check=True, capture_output=True)
+        else:
+            linked.symlink_to(folder, target_is_directory=True)
+        try:
+            with pytest.raises(ValueError, match="Linked"):
+                launcher.run(root)
+        finally:
+            if os.name=="nt":
+                linked.rmdir()
+            else:
+                linked.unlink()
+        assert not calls
+        return
+    else:
+        config.unlink()
+        if case in ("manifest-only", "interrupted-tree"):
+            (folder/"receipt.json").unlink()
+        if case in ("receipt-only", "interrupted-tree"):
+            (folder/"manifest.json").unlink()
+        if case=="interrupted-tree":
+            (folder/"root").mkdir()
+    with pytest.raises(ValueError,match="Multiple|No registered|Incomplete staged|disappeared"):
+        launcher.run(root)
+    assert not calls

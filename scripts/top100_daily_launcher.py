@@ -1,10 +1,12 @@
 """Select verified local inputs for the receiver's unchanged formal gates."""
 import argparse
+from contextlib import contextmanager
 import csv
 import hashlib
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -38,22 +40,25 @@ def prior_adoption(root):
 
     # Older unscoped installations need only their existing delivery module.
     proxy_path = root/"outputs"/BASE_FILES["proxy_meta"]
-    proxy = read_json(proxy_path) if proxy_path.is_file() else {}
-    if (proxy.get("scoped_metadata_adoption") is None
-            and not (root/".microcap_index_cache/scoped_native_consumer.json").exists()):
+    active = root/".microcap_index_cache/scoped_native_consumer.json"
+    if local_kind(root/".microcap_index_cache") not in (None, "directory"):
+        raise ValueError("Invalid scoped cache")
+    if local_kind(root/"outputs") not in (None, "directory"):
+        raise ValueError("Invalid delivery outputs")
+    proxy_kind = local_kind(proxy_path)
+    if proxy_kind not in (None, "file"):
+        raise ValueError("Invalid scoped proxy metadata")
+    proxy = read_json(proxy_path) if proxy_kind else {}
+    binding = proxy.get("scoped_metadata_adoption")
+    active_kind = local_kind(active)
+    if binding is None and active_kind is None:
         return None
 
     from scripts.scoped_native_consumer import ACTIVE
     from scripts.scoped_source_consumer import bound, sha
     from scripts.st_history_scope import resolve_archive_reference
 
-    proxy_path = bound(root, "outputs/" + BASE_FILES["proxy_meta"])
-    proxy = read_json(proxy_path) if proxy_path.is_file() else {}
-    active = bound(root, ACTIVE)
-    binding = proxy.get("scoped_metadata_adoption")
-    if binding is None and not active.exists():
-        return None
-    raw = active.read_bytes() if active.is_file() else None
+    raw = active.read_bytes() if active_kind == "file" else None
     if raw is None or binding != {"path": ACTIVE, "sha256": sha(raw)}:
         raise ValueError("Scoped adoption and original proxy binding differ")
     marker = json.loads(raw)
@@ -67,35 +72,98 @@ def prior_adoption(root):
     return marker
 
 
-def registered_config(root, target, adoption):
-    from scripts.scoped_source_consumer import bound
-
-    directory = bound(root, IMPORTS)
-    matches = []
-    registered = False
-    if directory.is_dir():
-        for entry in sorted(directory.iterdir()):
-            if not re.fullmatch(r"[0-9a-f]{64}", entry.name):
-                continue
-            prefix = f"{IMPORTS}/{entry.name}/"
-            config = bound(root, prefix + "consumer-config.json")
-            if config.is_file():
-                registered = True
-            elif adoption is None:
-                continue
-            if read_json(bound(root, prefix + "receipt.json"))["target"] == target:
-                matches.append((entry.name, config))
-    if not matches and adoption is None and not registered:
+def local_kind(path):
+    """Use lstat so a dangling link is distinguishable from a missing entry."""
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
         return None
+    if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        raise ValueError(f"Linked source preparation path: {path}")
+    if stat.S_ISREG(info.st_mode):
+        return "file"
+    if stat.S_ISDIR(info.st_mode):
+        return "directory"
+    raise ValueError(f"Unexpected source preparation object: {path}")
+
+
+@contextmanager
+def registration_snapshot(root):
+    # The controller uses this same byte-range lock for stage and register.
+    # Hold it only for discovery, never while the delivery gates run.
+    cache = root/".microcap_index_cache"
+    if local_kind(cache) is None:
+        yield
+        return
+    if local_kind(cache) != "directory":
+        raise ValueError("Invalid source cache directory")
+    lock = cache/"local_input_import.lock"
+    if local_kind(lock) not in (None, "file"):
+        raise ValueError("Invalid source registration lock")
+    with lock.open("a+b") as stream:
+        stream.seek(0, 2)
+        if not stream.tell():
+            stream.write(b"0")
+            stream.flush()
+        stream.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield  # Closing the file releases the operating-system lock.
+
+
+def registered_config(root, adoption):
+    from scripts import top100_delivery
+
+    directory = root/IMPORTS
+    kind = local_kind(directory)
+    if kind not in (None, "directory"):
+        raise ValueError("Invalid source imports directory")
+    groups = sorted(directory.iterdir()) if kind else []
+    target = None
+    matches = []
+    for entry in groups:
+        if not re.fullmatch(r"[0-9a-f]{64}", entry.name):
+            continue
+        if local_kind(entry) != "directory":
+            raise ValueError("A source staging directory disappeared or is invalid")
+        children = {item.name for item in entry.iterdir()}
+        if not children:
+            continue
+        # A digest directory with even a partial source tree is an in-progress
+        # or interrupted import. Only a completely empty directory is legacy.
+        if not {"receipt.json", "manifest.json"} <= children:
+            raise ValueError("Incomplete staged source identity; reconcile the original import")
+        paths = [entry/name for name in ("receipt.json", "manifest.json")]
+        if any(local_kind(path) != "file" for path in paths):
+            raise ValueError("Staged source identity disappeared or changed type")
+        receipt, manifest = (read_json(path) for path in paths)
+        if not isinstance(receipt.get("target"), str) or receipt["target"] != manifest.get("target"):
+            raise ValueError("Staging receipt and manifest dates disagree")
+        if target is None:
+            target = top100_delivery.independent_target(root)
+        config_path = entry/"consumer-config.json"
+        raw = None
+        if "consumer-config.json" in children:
+            if local_kind(config_path) != "file":
+                raise ValueError("Registered configuration disappeared or changed type")
+            raw = config_path.read_bytes()
+            if json.loads(raw).get("bundle_sha256") != entry.name:
+                raise ValueError("Registered configuration changed bundle identity")
+        if receipt["target"] == target:
+            matches.append(raw)
+    if target is None and adoption is None:
+        return None, None
+    if target is None:
+        target = top100_delivery.independent_target(root)
     if len(matches) > 1:
         raise ValueError(f"Multiple scoped preparations for {target}; reconcile and select --scoped-config")
-    if not matches or not matches[0][1].is_file():
+    if not matches or matches[0] is None:
         raise ValueError(f"No registered verified scoped preparation for {target}")
-    digest, path = matches[0]
-    raw = path.read_bytes()
-    if json.loads(raw).get("bundle_sha256") != digest:
-        raise ValueError("Registered configuration changed bundle identity")
-    return raw
+    return target, matches[0]
 
 
 def verify_config(root, target, config_raw):
@@ -149,17 +217,12 @@ def run(root, explicit=None, check_only=False):
         if adoption is not None and adoption["target"] != top100_delivery.independent_target(root):
             raise ValueError("Check-only requires the scoped adoption for the current completed session")
     else:
-        raw = explicit.read_bytes() if explicit is not None else None
-        directory = root/IMPORTS
-        registered = (directory.is_dir() and any(
-            entry.is_dir() and re.fullmatch(r"[0-9a-f]{64}", entry.name)
-            and (entry/"consumer-config.json").is_file()
-            for entry in directory.iterdir()))
-        if raw is None and (adoption is not None or registered):
-            target = top100_delivery.independent_target(root)
-            raw = registered_config(root, target, adoption)
-        elif raw is not None:
-            target = top100_delivery.independent_target(root)
+        with registration_snapshot(root):
+            if explicit is None:
+                target, raw = registered_config(root, adoption)
+            else:
+                target = top100_delivery.independent_target(root)
+                raw = explicit.read_bytes()
         if raw is None:
             native(root, "refresh-all")
         else:
