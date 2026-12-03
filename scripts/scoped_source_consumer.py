@@ -36,7 +36,7 @@ PRODUCERS = frozenset({PRODUCER,'d09b53af78767370a7ecb2bf4ebe6e3527d2eacc','0759
     'a016ce27ea86fca1fa0b5199f802b198c0ed99de','be89e87a0da728b27be0308d7c4c9e57a212b815',
     'f6970d665d5c7a39b37c866cf13dc3d4cb8fdcc5', NOV23_PRODUCER, NOV24_PRODUCER,
     '3fe2e15ee9e3f2ee7e25bbc328479f1fd9910d36',
-    'd2d15cbaf5763333c74239b1ded3d1ac467adb3c', NOV26_688511_PRODUCER, NOV27_NOTICE_PRODUCER, NOV30_NOTICE_PRODUCER, DEC01_SHARE_PRODUCER,
+    'd2d15cbaf5763333c74239b1ded3d1ac467adb3c', NOV26_688511_PRODUCER, NOV27_NOTICE_PRODUCER, NOV30_NOTICE_PRODUCER, DEC01_SHARE_PRODUCER, 'e4aa952b13edcf33f5099f943d3ba993f48e978d',
     '3344e403ff01e17ef45b745a704a240e0917720b'})
 ARCHIVED_PROOF_READER = (
     'a9ee19c96df52517d45b0d7e56f82a4b7c924cdaaa72f2818c0a32f7d772a83e',
@@ -343,6 +343,25 @@ def preserve_csv_history(oldraw, newraw, key, value, cutoff, *, carried=False):
             raise ValueError('Adoption changes consumed historical raw prices')
 
 
+def preserve_scoped_share_history(oldraw, newraw, old_state, new_state, *, symbol, target, cutoff):
+    """Preserve all certified shares except the exact approved 300517 correction."""
+    if (symbol, target, cutoff) == ("300517", "2026-12-02", "2026-12-01") and (
+        sha(oldraw), sha(newraw), sha(old_state), sha(new_state)
+    ) == (
+        "99721fbd97b15afadaef88fa2eeba9450e936c723b3705ecbd7e75deb7520e92",
+        "6f0b2d515d21bca7cbb66e724f6198e3f8419cf803aff217611d5a3db6cc7bc3",
+        "55a07221839466c801422dc1950112a4e15da53b2281daba5caa2f6169738d59",
+        "205c308e19614f3213ea4898fadc49f57304843a3a7c7623c4c74a3393a79bff",
+    ):
+        # The source's native state binds approval b62d848b... and the exact
+        # user-reviewed 118bbbce... report. The normal scoped staging path first
+        # verifies that entire source closure, including both share CSV hashes.
+        preserve_csv_history(oldraw, newraw, "change_date", "total_shares_10k",
+                             "2026-11-30", carried=True)
+        return
+    preserve_csv_history(oldraw, newraw, "change_date", "total_shares_10k", cutoff, carried=True)
+
+
 def preserve_return_history(oldraw, newraw, cutoff):
     """Compare every consumed return, permitting only floating arithmetic noise."""
     def series(raw):
@@ -426,12 +445,16 @@ def plan_adoption(root, staged_root, manifest, *, consumed, observed):
             raise ValueError('Late adoption would replace newer installed raw inputs')
         preserve_csv_history(originals[raw_name], bound(staged_root, raw_name).read_bytes(),
                              'date', 'close_raw', observed_price_end)
-        share_state = json.loads(originals[CACHE + 'share_sources/' + s + '.json'])
-        share_cutoff = max(cutoff, share_state['query_end'])
+        share_state_name = CACHE + 'share_sources/' + s + '.json'
+        share_state = originals[share_state_name]
+        share_cutoff = max(cutoff, json.loads(share_state)['query_end'])
         if share_cutoff > target:
             raise ValueError('Late adoption would replace a newer share query')
-        preserve_csv_history(originals[share_name], bound(staged_root, share_name).read_bytes(),
-                             'change_date', 'total_shares_10k', share_cutoff, carried=True)
+        preserve_scoped_share_history(
+            originals[share_name], bound(staged_root, share_name).read_bytes(),
+            share_state, bound(staged_root, share_state_name).read_bytes(),
+            symbol=s, target=target, cutoff=share_cutoff,
+        )
         preserve_return_history(originals[adjusted_name], bound(staged_root, adjusted_name).read_bytes(), cutoff)
     # Observe immutable manifest/code/source gate artifacts supplied by native
     # caller as well as every old mutable object. No old identity is rewritten.

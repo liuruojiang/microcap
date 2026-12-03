@@ -9676,7 +9676,9 @@ def _current_publication_name_map() -> dict[str, str]:
     if any(not re.fullmatch(r"\d{6}", code) or not name.strip() for code, name in current_st.items()):
         raise RuntimeError("Current ST snapshot has invalid identity")
     current_st = {code: name for code, name in current_st.items() if re.fullmatch(r"[036]\d{5}", code)}
-    conflicts = [code for code, name in current_st.items() if code not in mapping or mapping[code] != name]
+    from scripts.scoped_native_consumer import _current_st_names_agree
+    conflicts = [code for code, name in current_st.items()
+                 if code not in mapping or not _current_st_names_agree(code, name, mapping[code])]
     if not current_st or conflicts:
         raise RuntimeError("Current name and ST snapshots disagree: " + ",".join(sorted(conflicts)[:20]))
     risky = {code for code, name in mapping.items() if not is_live_tradable_name(name)}
