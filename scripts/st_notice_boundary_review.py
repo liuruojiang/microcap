@@ -506,7 +506,15 @@ from scripts.st_notice_boundary_20261130_nov27 import SOURCE_FILES as NOV30_NOV2
 SOURCE_FILES += NOV30_NOV27_SOURCE_FILES
 
 
+from scripts.st_notice_boundary_20261203_dec01 import SOURCE_FILES as DEC01_SOURCE_FILES
+SOURCE_FILES += DEC01_SOURCE_FILES
+
+
 def reviewed_additions(previous, current, precision):
+    from scripts.st_notice_boundary_20261203_dec01 import reviewed_boundary as dec01
+    reviewed_dec01 = dec01(previous, current, precision, _non_equity_catalog_metadata)
+    if reviewed_dec01 is not None:
+        return reviewed_dec01
     from scripts.st_notice_boundary_20261130_nov27 import reviewed_boundary as nov30_nov27
     review = nov30_nov27(previous, current, precision)
     if review is not None:
