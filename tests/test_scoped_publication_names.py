@@ -70,3 +70,26 @@ def test_names_cannot_bypass_st_identity_or_witnessed_scope(publication,fault):
     elif fault=='prior':(root/w['prior_universe']['path']).write_bytes(b'changed')
     else:w['prior_universe']['path']='outside-universe.csv'
     with pytest.raises((ValueError,AssertionError)):check(publication)
+
+@pytest.mark.parametrize("code, board_name, quote_name, accepted", [
+    ("300295", "*ST三六", "*ST三六五", True),
+    ("300296", "*ST三六", "*ST三六五", False),
+    ("300295", "*ST三", "*ST三六五", False),
+    ("300295", "ST三六", "*ST三六五", False),
+    ("300295", "*ST三六五", "*ST三六", False),
+])
+def test_final_names_reuse_only_the_existing_reviewed_alias(tmp_path, monkeypatch, code,
+                                                          board_name, quote_name, accepted):
+    from microcap_top100_mom16_biweekly_live_v2_0 import base_mod
+
+    active = tmp_path / "active.csv"
+    active.write_text(f"code,name\n{code},{quote_name}\n", encoding="utf-8")
+    monkeypatch.setattr(base_mod.freq_mod, "ACTIVE_UNIVERSE", active)
+    monkeypatch.setattr(base_mod.freq_mod, "load_current_st_name_map", lambda: {code: board_name})
+    if accepted:
+        mapping = base_mod._current_publication_name_map()
+        assert mapping == {code: quote_name}
+        assert not base_mod.is_live_tradable_name(mapping[code])
+    else:
+        with pytest.raises(RuntimeError, match="Current name and ST snapshots disagree"):
+            base_mod._current_publication_name_map()
