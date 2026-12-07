@@ -936,6 +936,22 @@ NOV26_DEC01_SHARE_SOURCE_REVIEW = {
 }
 
 
+# The accepted December 2 seed has identical price, share evidence and ST state
+# under the reviewed 002671 forward-event reader. Other archives are excluded.
+DEC02_DEC04_SHARE_SOURCE_REVIEW = {
+    "revision": "exact_20261202_archive_dec04_share_reader",
+    "stock_fingerprint_sha256": "7643bea4fd9f75869106f2b3780bd86d3a97a14cca702796cc0c9d3957f5fcec",
+    "file_count": 16325,
+    "data_sha256": "22f073a926274343a32a7cd66c5621bc38cdf721926abf5dff3f502139171d07",
+    "changes": {
+        "scripts/share_change_source.py": (
+            "073135a4f44ff4476c012ec2adf410495a9fa51988f61ccca7069d3db529a3ce",
+            "dca2b942a0344e595fdf8d56598a4618ab6bc411d0fec790c5e58e8e6e92b390",
+        ),
+    },
+}
+
+
 def stock_input_evidence_matches_validated_source(recorded, current, *, root=None) -> bool:
     """Compare freshly computed inputs; allow only the exact reviewed old code.
 
@@ -976,7 +992,7 @@ def stock_input_evidence_matches_validated_source(recorded, current, *, root=Non
                    FORWARD_CONSUMPTION_N9_SOURCE_REVIEW,TOTAL_NEUTRAL_SHARE_D5_SOURCE_REVIEW,
                    TOTAL_NEUTRAL_SHARE_LEGACY_N9_SOURCE_REVIEW,TOTAL_NEUTRAL_SHARE_NATIVE_N9_SOURCE_REVIEW,
                    NOV12_ARCHIVE_SHARE_SOURCE_REVIEW, NOV12_688511_SHARE_SOURCE_REVIEW,
-                   NOV26_DEC01_SHARE_SOURCE_REVIEW):
+                   NOV26_DEC01_SHARE_SOURCE_REVIEW, DEC02_DEC04_SHARE_SOURCE_REVIEW):
         if identity != review["stock_fingerprint_sha256"]:
             continue
         if review is not VALIDATION_SOURCE_REVIEW and (
