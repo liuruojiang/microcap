@@ -1,0 +1,155 @@
+{
+  "schema": "microcap_exact_notice_catalog_boundary_v1",
+  "date": "2026-12-02",
+  "previous_stable_sha256": "caffe049cc77ab12f124440d28ebffe23280c195060c1fbf32310be026f9524b",
+  "current_stable_sha256": "b7a0d6a5933371f5c9c775d7043198aee6bcc8d9013d8981475de44fb650479d",
+  "previous_source_manifest": "8205456d0738ae50ff3abe49e45610f0727b73089f8be96dc9511cc89831ce7f",
+  "current_source_manifest": "4da20381808af210063758bd03c6d480ef198f57f974e26cf68a5c650e356a21",
+  "changed": {
+    "AN202612011832266075": {
+      "classification": "restriction_share_repurchase_and_unexercised_options_cancellation",
+      "field": "columns",
+      "before": [
+        {
+          "column_code": "001003001001003",
+          "column_name": "专项说明/独立意见"
+        },
+        {
+          "column_code": "001003002001",
+          "column_name": "保荐/核查意见"
+        }
+      ],
+      "after": [
+        {
+          "column_code": "001003001001003",
+          "column_name": "专项说明/独立意见"
+        }
+      ],
+      "pdf_sha256": "c58f9e80a425710db3596e232ba23038ab0fa59c1f11a5ac368d21fb21653257",
+      "issuer_pdf_url": "https://static.cninfo.com.cn/finalpage/2026-12-02/1225701704.PDF",
+      "mirror_pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202612011832266075_1.pdf"
+    },
+    "AN202612011832266080": {
+      "classification": "employee_share_option_exercise_eligibility",
+      "field": "columns",
+      "before": [
+        {
+          "column_code": "001003001001003",
+          "column_name": "专项说明/独立意见"
+        },
+        {
+          "column_code": "001003002001",
+          "column_name": "保荐/核查意见"
+        }
+      ],
+      "after": [
+        {
+          "column_code": "001003001001003",
+          "column_name": "专项说明/独立意见"
+        }
+      ],
+      "pdf_sha256": "e6ff51e95e7287af46fca9816eacff43e3dc9c0764968855a1244e56eeff4e89",
+      "issuer_pdf_url": "https://static.cninfo.com.cn/finalpage/2026-12-02/1225701699.PDF",
+      "mirror_pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202612011832266080_1.pdf"
+    },
+    "AN202612011832266115": {
+      "classification": "independent_directors_opinion_on_proposed_asset_purchase",
+      "field": "columns",
+      "before": [
+        {
+          "column_code": "001003001001003",
+          "column_name": "专项说明/独立意见"
+        },
+        {
+          "column_code": "001003002001",
+          "column_name": "保荐/核查意见"
+        }
+      ],
+      "after": [
+        {
+          "column_code": "001003001001003",
+          "column_name": "专项说明/独立意见"
+        }
+      ],
+      "pdf_sha256": "1a7437bf0611c2d1cfddf0efbdbbbe8b124cfb6c8fe8f63a68ece5c9772f3ab8",
+      "issuer_pdf_url": "https://static.cninfo.com.cn/finalpage/2026-12-02/1225701860.PDF",
+      "mirror_pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202612011832266115_1.pdf"
+    },
+    "AN202612011832267735": {
+      "classification": "restricted_share_grant_and_price_adjustment",
+      "field": "columns",
+      "before": [
+        {
+          "column_code": "001003001001003",
+          "column_name": "专项说明/独立意见"
+        },
+        {
+          "column_code": "001003002001",
+          "column_name": "保荐/核查意见"
+        }
+      ],
+      "after": [
+        {
+          "column_code": "001003001001003",
+          "column_name": "专项说明/独立意见"
+        }
+      ],
+      "pdf_sha256": "24ace61f577f71db7fc5f0a466a62df5c7284de27c2d954341defc993ffd8323",
+      "issuer_pdf_url": "https://static.cninfo.com.cn/finalpage/2026-12-02/1225701984.PDF",
+      "mirror_pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202612011832267735_1.pdf"
+    },
+    "AN202612011832267839": {
+      "classification": "independent_directors_opinion_on_directed_share_issuance",
+      "field": "columns",
+      "before": [
+        {
+          "column_code": "001003001001003",
+          "column_name": "专项说明/独立意见"
+        },
+        {
+          "column_code": "001003002001",
+          "column_name": "保荐/核查意见"
+        }
+      ],
+      "after": [
+        {
+          "column_code": "001003001001003",
+          "column_name": "专项说明/独立意见"
+        }
+      ],
+      "pdf_sha256": "db3f602e0f399961a909b550dab09c2d74af754ca278c574d7dc0b81eb061b2d",
+      "issuer_pdf_url": "https://static.cninfo.com.cn/finalpage/2026-12-02/1225702026.PDF",
+      "mirror_pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202612011832267839_1.pdf"
+    },
+    "AN202612011832267178": {
+      "classification": "prelisting_ipo_prospectus_provider_sort_timestamp",
+      "field": "sort_date",
+      "before": "2026-12-02 12:00:00",
+      "after": "2026-12-02 12:06:59",
+      "pdf_sha256": "24956682acf6809975eb37db4e2ec3f027663a62cae6b302187b43754a99b26b",
+      "issuer_pdf_url": "https://static.cninfo.com.cn/finalpage/2026-12-02/1225700534.PDF",
+      "mirror_pdf_url": "https://pdf.dfcfw.com/pdf/H2_AN202612011832267178_1.pdf"
+    }
+  },
+  "files": {
+    "AN202612011832266075.issuer.json": "b83a1a08f8f5ce6af4c770bf9be2ca1c7b4af79563217db62322badbb5562d6f",
+    "AN202612011832266075.receipt.json": "933edb884efeb48959cbee803a8aaa39a3729c93e5eaf7b4ffbf52e3ac1b51e9",
+    "AN202612011832266075.pdf": "c58f9e80a425710db3596e232ba23038ab0fa59c1f11a5ac368d21fb21653257",
+    "AN202612011832266080.issuer.json": "7b196ccef9416857bb83212a6c30f8fa0b1b7573b018f8534eff2c8dfedbaf04",
+    "AN202612011832266080.receipt.json": "70f8ddfff8a2bd547d834fab64eadc8bce6ed6406d697d44fe415e65fb3c8d96",
+    "AN202612011832266080.pdf": "e6ff51e95e7287af46fca9816eacff43e3dc9c0764968855a1244e56eeff4e89",
+    "AN202612011832266115.issuer.json": "3d8b912bd96862e46351e2ec40518af84110ecffb5ecd63e1d0b4ac50108ce5f",
+    "AN202612011832266115.receipt.json": "dca0a39605c6ab11a1008def35671fa3ac5d51d9a75648281a1bb77cdd2b3260",
+    "AN202612011832266115.pdf": "1a7437bf0611c2d1cfddf0efbdbbbe8b124cfb6c8fe8f63a68ece5c9772f3ab8",
+    "AN202612011832267735.issuer.json": "da564c3e71dd973c908125303f4cf37ec00f20b1fb53cde7d09053f4878b74dc",
+    "AN202612011832267735.receipt.json": "9bb6c3558ad6f6ff0054233903db79bbb9379b46c1c2841a5949ab1ca45beae8",
+    "AN202612011832267735.pdf": "24ace61f577f71db7fc5f0a466a62df5c7284de27c2d954341defc993ffd8323",
+    "AN202612011832267839.issuer.json": "91dda588acf58dd5374a9f729babc98c8a6cb9c4cb8cc87cd02aab611280a107",
+    "AN202612011832267839.receipt.json": "6e8d9d3dab418cf143fe5ae346653cad5407f0adf579455f52d71e56b72f02cf",
+    "AN202612011832267839.pdf": "db3f602e0f399961a909b550dab09c2d74af754ca278c574d7dc0b81eb061b2d",
+    "AN202612011832267178.issuer.json": "c0aae0a17423569038276c089ac3cac8042c39083801b9e389e3dafd75d123ed",
+    "AN202612011832267178.receipt.json": "f34f08148000f638c4f94c58f56dad6339aa1b22e515d3df28b0814d99024686",
+    "AN202612011832267178.txt": "b7c8e34aa6f99e4d2acbe40bfbcbc875cff14737b1b7834b4c602ec371d0f9c3"
+  },
+  "historical_rewrite_authorized": false
+}
