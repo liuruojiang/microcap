@@ -61,6 +61,11 @@ RETURN_BASIS_FILES = [
     "scripts/stock_daily_inputs.py",
     "scripts/stock_daily_alternative.py",
     "scripts/scoped_source_consumer.py",
+    "scripts/scoped_name_capture.py",
+    "scripts/st_notice_boundary_20261207_dec03.py",
+    "data/st_notice_boundary_reviews/reviewed_20261207_dec03/AN202612021832300828.pdf",
+    "data/st_notice_boundary_reviews/reviewed_20261207_dec03/AN202612021832300828.receipt.json",
+    "data/st_notice_boundary_reviews/reviewed_20261207_dec03/CNINFO_1225702688.receipt.json",
     "scripts/scoped_metadata_consumer.py",
     "scripts/scoped_native_consumer.py",
     "scripts/scoped_forward_consumption.py",
@@ -888,7 +893,7 @@ def _verify_release_files(root: Path, remote: str) -> str:
             actual = hashlib.new(algorithm, b"blob " + str(length).encode("ascii") + b"\0" + payload).hexdigest()
             if actual.encode("ascii") != identity:
                 raise ValueError(f"Git release blob identity mismatch: {name}")
-            if name.startswith("data/st_notice_evidence/"):
+            if name.startswith("data/st_notice_evidence/") or name.endswith(".pdf"):
                 matches = payload == (root / name).read_bytes()
             else:
                 matches = hashlib.sha256(payload.replace(b"\r\n", b"\n")).hexdigest() == sha(root / name)

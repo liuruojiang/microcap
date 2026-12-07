@@ -149,6 +149,14 @@ def checked_publication_universe(source,names,floor,symbols):
                    for r in rows if re.fullmatch('[036][0-9]{5}',r['code']))):
         raise ValueError('Scoped publication names and ST board disagree')
     files={name:sources.sha(universe)}
+    if names.get('paired_board_capture') is not None:
+        from scripts.scoped_name_capture import BOARD, verify
+        if names['native_functions'][0] != BOARD:
+            raise ValueError('Paired ST capture method differs')
+        captured = verify(source, names['paired_board_capture'], max(close, floor))
+        if captured['rows'] != rows or captured['observed_at'] != names['st_observed_at']:
+            raise ValueError('Scoped ST rows or clock differ from the paired raw evidence')
+        files.update(captured['files'])
     if names.get('publication_name_scope')=='maintained_plus_ST_conflicts':
         witness=names['scoped_observation'];prior=witness['prior_universe']
         if prior['path']!='.microcap_index_cache/local_current_names/observations/'+prior['sha256']+'.universe.csv':

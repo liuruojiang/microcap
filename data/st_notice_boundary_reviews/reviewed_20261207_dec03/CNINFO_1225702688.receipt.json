@@ -1,0 +1,12 @@
+{
+  "url": "https://static.cninfo.com.cn/finalpage/2026-12-03/1225702688.PDF",
+  "actual_url": "https://static.cninfo.com.cn/finalpage/2026-12-03/1225702688.PDF",
+  "http_status": 200,
+  "tls_verification": true,
+  "redirects_allowed": false,
+  "observed_start": "2026-12-07T09:55:02.837700+08:00",
+  "observed_end": "2026-12-07T09:55:07.233181+08:00",
+  "raw_sha256": "410d31a5903da92ee4889363c038d66146d16e5f6d2180e846de60d76e92b552",
+  "bytes": 1890597,
+  "valid_pdf": true
+}

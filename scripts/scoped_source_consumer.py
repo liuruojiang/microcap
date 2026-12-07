@@ -37,6 +37,7 @@ PRODUCERS = frozenset({PRODUCER,'d09b53af78767370a7ecb2bf4ebe6e3527d2eacc','0759
     'f6970d665d5c7a39b37c866cf13dc3d4cb8fdcc5', NOV23_PRODUCER, NOV24_PRODUCER,
     '3fe2e15ee9e3f2ee7e25bbc328479f1fd9910d36',
     'd2d15cbaf5763333c74239b1ded3d1ac467adb3c', NOV26_688511_PRODUCER, NOV27_NOTICE_PRODUCER, NOV30_NOTICE_PRODUCER, DEC01_SHARE_PRODUCER, 'e4aa952b13edcf33f5099f943d3ba993f48e978d',
+    'b3ec6facf68b75fce324772b869fc42bdf982110',
     '3344e403ff01e17ef45b745a704a240e0917720b'})
 ARCHIVED_PROOF_READER = (
     'a9ee19c96df52517d45b0d7e56f82a4b7c924cdaaa72f2818c0a32f7d772a83e',
@@ -220,6 +221,12 @@ def validate_source_contract(root, manifest):
         prior = review[share_name]
         dec01_successors.append({**review, share_name: (prior[0], dec01[1])})
     reviews = (*reviews, *dec01_successors)
+    dec04 = (dec01[1], 'dca2b942a0344e595fdf8d56598a4618ab6bc411d0fec790c5e58e8e6e92b390')
+    dec04_successors = [{share_name: dec04}]
+    for review in dec01_successors:
+        prior = review[share_name]
+        dec04_successors.append({**review, share_name: (prior[0], dec04[1])})
+    reviews = (*reviews, *dec04_successors)
     if changed and not any(changed==set(review) and all((old[n],current[n])==pair for n,pair in review.items()) for review in reviews):
         raise ValueError('Unreviewed scoped source consumer code successor')
     return current
