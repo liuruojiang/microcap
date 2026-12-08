@@ -1,0 +1,21 @@
+{
+  "id": "AN202612071832450102",
+  "code": "688047",
+  "exact_document_match": true,
+  "pages": 2,
+  "text_chars": 1,
+  "em": {
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832450102_1.pdf",
+    "http_status": 200,
+    "requested_at": "2026-12-08T09:09:30.667240+08:00",
+    "observed_at": "2026-12-08T09:09:32.491560+08:00",
+    "sha256": "0a50ee46504d7adae8c2f9c4333cb63695f5f7473f0f0f1ba3b0298c80aa7d44"
+  },
+  "issuer_or_disclosure_mirror": {
+    "url": "https://file.finance.sina.com.cn/211.154.219.97:9494/MRGG/CNSESH_STOCK/2026/2026-12/2026-12-03/692B3AD95E-1F60DEDE96C64F4E93476AA192F00142.PDF",
+    "http_status": 200,
+    "requested_at": "2026-12-08T09:09:32.492586+08:00",
+    "observed_at": "2026-12-08T09:09:36.730031+08:00",
+    "sha256": "0a50ee46504d7adae8c2f9c4333cb63695f5f7473f0f0f1ba3b0298c80aa7d44"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "AN202612041832379885",
+  "code": "300620",
+  "title": "光库科技:珠海光库科技股份有限公司董事会薪酬与考核委员会关于2024年限制性股票激励计划相关事项的核查意见",
+  "exact_document_match": true,
+  "pages": 2,
+  "text_chars": 1450,
+  "em": {
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202612041832379885_1.pdf",
+    "http_status": 200,
+    "requested_at": "2026-12-08T09:06:44.960050+08:00",
+    "observed_at": "2026-12-08T09:06:46.693277+08:00",
+    "sha256": "096a6c2d236224853dd26b176f5ac369c590cee02b74e0a5d20984c2261a11c1"
+  },
+  "issuer": {
+    "url": "https://static.cninfo.com.cn/finalpage/2026-12-04/1225707369.PDF",
+    "http_status": 200,
+    "requested_at": "2026-12-08T09:06:51.869137+08:00",
+    "observed_at": "2026-12-08T09:06:54.858618+08:00",
+    "sha256": "096a6c2d236224853dd26b176f5ac369c590cee02b74e0a5d20984c2261a11c1"
+  }
+}
