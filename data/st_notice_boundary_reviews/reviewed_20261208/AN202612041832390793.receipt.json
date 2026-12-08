@@ -1,0 +1,22 @@
+{
+  "id": "AN202612041832390793",
+  "code": "300806",
+  "title": "斯迪克:董事会薪酬与考核委员会关于公司2026年限制性股票激励计划首次授予激励对象名单的公示情况说明及核查意见",
+  "exact_document_match": true,
+  "pages": 3,
+  "text_chars": 1684,
+  "em": {
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202612041832390793_1.pdf",
+    "http_status": 200,
+    "requested_at": "2026-12-08T09:06:44.960285+08:00",
+    "observed_at": "2026-12-08T09:06:46.396376+08:00",
+    "sha256": "3482745ea2642a6c3e311a16b86f65fbf78d652831baeaf337e63192ce47c838"
+  },
+  "issuer": {
+    "url": "https://static.cninfo.com.cn/finalpage/2026-12-04/1225709728.PDF",
+    "http_status": 200,
+    "requested_at": "2026-12-08T09:06:51.803296+08:00",
+    "observed_at": "2026-12-08T09:06:54.959821+08:00",
+    "sha256": "3482745ea2642a6c3e311a16b86f65fbf78d652831baeaf337e63192ce47c838"
+  }
+}

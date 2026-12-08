@@ -1,0 +1,38 @@
+{
+  "id": "AN202612041832390386",
+  "code": "300645",
+  "title": "董事会薪酬与考核委员会关于公司2026年限制性股票激励计划调整及首次授予日激励对象名单的核查意见",
+  "exact_document_match": true,
+  "pages": 2,
+  "text_chars": 1330,
+  "em": {
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202612041832390386_1.pdf",
+    "sha256": "ef002e89f0edc8708f7cfaf85dd92fc5d63eec512222010c1521811f84b694a2"
+  },
+  "issuer": {
+    "url": "https://static.cninfo.com.cn/finalpage/2026-12-04/1225709599.PDF",
+    "http_status": 200,
+    "requested_at": "2026-12-08T09:08:07.976687+08:00",
+    "observed_at": "2026-12-08T09:08:11.591790+08:00",
+    "sha256": "ef002e89f0edc8708f7cfaf85dd92fc5d63eec512222010c1521811f84b694a2",
+    "same_bytes_as_em": true
+  },
+  "related_issuer_urls": [
+    {
+      "url": "https://static.cninfo.com.cn/finalpage/2026-12-05/1225709649.PDF",
+      "http_status": 200,
+      "requested_at": "2026-12-08T09:08:05.753843+08:00",
+      "observed_at": "2026-12-08T09:08:07.975992+08:00",
+      "sha256": "ef002e89f0edc8708f7cfaf85dd92fc5d63eec512222010c1521811f84b694a2",
+      "same_bytes_as_em": true
+    },
+    {
+      "url": "https://static.cninfo.com.cn/finalpage/2026-12-04/1225709599.PDF",
+      "http_status": 200,
+      "requested_at": "2026-12-08T09:08:07.976687+08:00",
+      "observed_at": "2026-12-08T09:08:11.591790+08:00",
+      "sha256": "ef002e89f0edc8708f7cfaf85dd92fc5d63eec512222010c1521811f84b694a2",
+      "same_bytes_as_em": true
+    }
+  ]
+}

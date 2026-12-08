@@ -1,0 +1,21 @@
+{
+  "id": "AN202612021832300828",
+  "code": "688150",
+  "exact_document_match": true,
+  "pages": 24,
+  "text_chars": 25225,
+  "em": {
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202612021832300828_1.pdf",
+    "http_status": 200,
+    "requested_at": "2026-12-08T09:09:30.667015+08:00",
+    "observed_at": "2026-12-08T09:09:32.885283+08:00",
+    "sha256": "410d31a5903da92ee4889363c038d66146d16e5f6d2180e846de60d76e92b552"
+  },
+  "issuer_or_disclosure_mirror": {
+    "url": "https://static.cninfo.com.cn/finalpage/2026-12-03/1225702688.PDF",
+    "http_status": 200,
+    "requested_at": "2026-12-08T09:09:32.887435+08:00",
+    "observed_at": "2026-12-08T09:09:35.851532+08:00",
+    "sha256": "410d31a5903da92ee4889363c038d66146d16e5f6d2180e846de60d76e92b552"
+  }
+}
