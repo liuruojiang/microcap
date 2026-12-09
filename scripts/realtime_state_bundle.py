@@ -952,6 +952,22 @@ DEC02_DEC04_SHARE_SOURCE_REVIEW = {
 }
 
 
+# The approved December 7 archive has identical evidence bytes with the
+# December 8 source reader. Admit only this archive and exact reader change.
+DEC07_DEC08_SHARE_SOURCE_REVIEW = {
+    "revision": "exact_20261207_archive_dec08_share_reader",
+    "stock_fingerprint_sha256": "92ad8859d956d12380a366bd92b68181cda3190905e3877595e5d482ce911771",
+    "file_count": 16325,
+    "data_sha256": "cfaf18f4aaa797b2b6f84658f7936544f4bf501c526ba46fea377048eff2c1a8",
+    "changes": {
+        "scripts/share_change_source.py": (
+            "dca2b942a0344e595fdf8d56598a4618ab6bc411d0fec790c5e58e8e6e92b390",
+            "55e9617c6042977c1a47836efec508fb4bcaed0f0df4116afa6b9231ad5fb8c3",
+        ),
+    },
+}
+
+
 def stock_input_evidence_matches_validated_source(recorded, current, *, root=None) -> bool:
     """Compare freshly computed inputs; allow only the exact reviewed old code.
 
@@ -992,7 +1008,8 @@ def stock_input_evidence_matches_validated_source(recorded, current, *, root=Non
                    FORWARD_CONSUMPTION_N9_SOURCE_REVIEW,TOTAL_NEUTRAL_SHARE_D5_SOURCE_REVIEW,
                    TOTAL_NEUTRAL_SHARE_LEGACY_N9_SOURCE_REVIEW,TOTAL_NEUTRAL_SHARE_NATIVE_N9_SOURCE_REVIEW,
                    NOV12_ARCHIVE_SHARE_SOURCE_REVIEW, NOV12_688511_SHARE_SOURCE_REVIEW,
-                   NOV26_DEC01_SHARE_SOURCE_REVIEW, DEC02_DEC04_SHARE_SOURCE_REVIEW):
+                   NOV26_DEC01_SHARE_SOURCE_REVIEW, DEC02_DEC04_SHARE_SOURCE_REVIEW,
+                   DEC07_DEC08_SHARE_SOURCE_REVIEW):
         if identity != review["stock_fingerprint_sha256"]:
             continue
         if review is not VALIDATION_SOURCE_REVIEW and (
