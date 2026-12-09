@@ -1,0 +1,942 @@
+{
+  "schema": "microcap_exact_notice_catalog_boundary_v1",
+  "target": "2026-12-08",
+  "sources_only": true,
+  "historical_rewrite_authorized": false,
+  "profiles": {
+    "2026-12-07": {
+      "boundary": "2026-12-07",
+      "old_sha": "24c8d979049ceff9a6f9a4bfb23b20cbbe27f0e1a508f14a1104628099906b79",
+      "new_sha": "6afa9bffa467e53bd55d79ba661674ea78e8f62daebfb6655e2f41174cc0b12f",
+      "added": [],
+      "changed": {
+        "AN202612071832446581": [
+          "columns"
+        ],
+        "AN202612071832448064": [
+          "columns"
+        ],
+        "AN202612071832448713": [
+          "columns"
+        ],
+        "AN202612071832449566": [
+          "codes"
+        ],
+        "AN202612071832450061": [
+          "columns",
+          "sort_date"
+        ],
+        "AN202612071832453312": [
+          "codes"
+        ],
+        "AN202612071832453337": [
+          "codes"
+        ],
+        "AN202612071832453342": [
+          "codes"
+        ],
+        "AN202612071832453345": [
+          "codes"
+        ],
+        "AN202612071832453950": [
+          "columns"
+        ],
+        "AN202612071832456595": [
+          "columns"
+        ],
+        "AN202612071832456747": [
+          "columns"
+        ]
+      },
+      "reviewed": {
+        "AN202612071832446581": {
+          "document": "董事会薪酬与考核委员会关于公司2026年度限制性股票激励计划（草案）的核查意见",
+          "row_before": {
+            "art_code": "AN202612071832446581",
+            "codes": [
+              {
+                "ann_type": "A,CYB",
+                "inner_code": "31256943788582",
+                "market_code": "0",
+                "short_name": "朗新科技",
+                "stock_code": "300682"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001003001001003",
+                "column_name": "专项说明/独立意见"
+              },
+              {
+                "column_code": "001003002001",
+                "column_name": "保荐/核查意见"
+              }
+            ],
+            "eiTime": "2026-12-07 16:34:16:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "333",
+            "title": "朗新科技:董事会薪酬与考核委员会关于公司2026年度限制性股票激励计划(草案)的核查意见",
+            "title_ch": "朗新科技:董事会薪酬与考核委员会关于公司2026年度限制性股票激励计划(草案)的核查意见",
+            "title_en": ""
+          },
+          "row_after": {
+            "art_code": "AN202612071832446581",
+            "codes": [
+              {
+                "ann_type": "A,CYB",
+                "inner_code": "31256943788582",
+                "market_code": "0",
+                "short_name": "朗新科技",
+                "stock_code": "300682"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001003001001003",
+                "column_name": "专项说明/独立意见"
+              }
+            ],
+            "eiTime": "2026-12-07 16:34:16:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "333",
+            "title": "朗新科技:董事会薪酬与考核委员会关于公司2026年度限制性股票激励计划(草案)的核查意见",
+            "title_ch": "朗新科技:董事会薪酬与考核委员会关于公司2026年度限制性股票激励计划(草案)的核查意见",
+            "title_en": ""
+          },
+          "original_pdf_sha256": "3cb68b48f8a4a2549a210e637ddb2320da5315308210c606589133c39bb0bb82",
+          "portable_original_pdf": true
+        },
+        "AN202612071832448064": {
+          "document": "独立董事专门会议关于2026年股权激励计划授予激励对象名单的核查意见及公示情况说明",
+          "row_before": {
+            "art_code": "AN202612071832448064",
+            "codes": [
+              {
+                "ann_type": "A,BJA",
+                "inner_code": "31184122083688",
+                "market_code": "0",
+                "short_name": "旺成科技",
+                "stock_code": "920896"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001003001001003",
+                "column_name": "专项说明/独立意见"
+              },
+              {
+                "column_code": "001003002001",
+                "column_name": "保荐/核查意见"
+              }
+            ],
+            "eiTime": "2026-12-07 16:42:36:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "39",
+            "title": "旺成科技:独立董事专门会议关于2026年股权激励计划授予激励对象名单的核查意见及公示情况说明",
+            "title_ch": "旺成科技:独立董事专门会议关于2026年股权激励计划授予激励对象名单的核查意见及公示情况说明",
+            "title_en": ""
+          },
+          "row_after": {
+            "art_code": "AN202612071832448064",
+            "codes": [
+              {
+                "ann_type": "A,BJA",
+                "inner_code": "31184122083688",
+                "market_code": "0",
+                "short_name": "旺成科技",
+                "stock_code": "920896"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001003001001003",
+                "column_name": "专项说明/独立意见"
+              }
+            ],
+            "eiTime": "2026-12-07 16:42:36:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "39",
+            "title": "旺成科技:独立董事专门会议关于2026年股权激励计划授予激励对象名单的核查意见及公示情况说明",
+            "title_ch": "旺成科技:独立董事专门会议关于2026年股权激励计划授予激励对象名单的核查意见及公示情况说明",
+            "title_en": ""
+          },
+          "original_pdf_sha256": "c38865f1786372fed1714ded41ae6214bff49b808922b04ff645d6d2a5bc6833",
+          "portable_original_pdf": true
+        },
+        "AN202612071832448713": {
+          "document": "董事会薪酬与考核委员会关于公司2026年限制性股票激励计划激励对象名单的公示情况及核查意见的说明",
+          "row_before": {
+            "art_code": "AN202612071832448713",
+            "codes": [
+              {
+                "ann_type": "A,CYB",
+                "inner_code": "46950196104714",
+                "market_code": "0",
+                "short_name": "拓斯达",
+                "stock_code": "300607"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001003001001003",
+                "column_name": "专项说明/独立意见"
+              },
+              {
+                "column_code": "001003002001",
+                "column_name": "保荐/核查意见"
+              }
+            ],
+            "eiTime": "2026-12-07 16:52:14:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "333",
+            "title": "拓斯达:董事会薪酬与考核委员会关于公司2026年限制性股票激励计划激励对象名单的公示情况及核查意见的说明",
+            "title_ch": "拓斯达:董事会薪酬与考核委员会关于公司2026年限制性股票激励计划激励对象名单的公示情况及核查意见的说明",
+            "title_en": ""
+          },
+          "row_after": {
+            "art_code": "AN202612071832448713",
+            "codes": [
+              {
+                "ann_type": "A,CYB",
+                "inner_code": "46950196104714",
+                "market_code": "0",
+                "short_name": "拓斯达",
+                "stock_code": "300607"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001003001001003",
+                "column_name": "专项说明/独立意见"
+              }
+            ],
+            "eiTime": "2026-12-07 16:52:14:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "333",
+            "title": "拓斯达:董事会薪酬与考核委员会关于公司2026年限制性股票激励计划激励对象名单的公示情况及核查意见的说明",
+            "title_ch": "拓斯达:董事会薪酬与考核委员会关于公司2026年限制性股票激励计划激励对象名单的公示情况及核查意见的说明",
+            "title_en": ""
+          },
+          "original_pdf_sha256": "5c73b5ad41c938d0880679b14f74a7aea094f67452e5cede8d0aa45877355ec7",
+          "portable_original_pdf": true
+        },
+        "AN202612071832449566": {
+          "document": "2021年面向专业投资者公开发行公司债券（第二期）兑付暨摘牌公告",
+          "row_before": {
+            "art_code": "AN202612071832449566",
+            "codes": [
+              {
+                "ann_type": "A,SZA",
+                "inner_code": "25148111442746",
+                "market_code": "0",
+                "short_name": "深天马A",
+                "stock_code": "000050"
+              },
+              {
+                "ann_type": "Bond,SZBond",
+                "inner_code": "32788387929878",
+                "market_code": "0",
+                "short_name": "21天马02",
+                "stock_code": "149741"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001002008",
+                "column_name": "其他"
+              },
+              {
+                "column_code": "003007009001",
+                "column_name": "摘牌公告"
+              },
+              {
+                "column_code": "003008001001",
+                "column_name": "一般兑付公告"
+              }
+            ],
+            "eiTime": "2026-12-07 17:10:33:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "331",
+            "title": "深天马Ａ:2021年面向专业投资者公开发行公司债券(第二期)兑付暨摘牌公告",
+            "title_ch": "深天马Ａ:2021年面向专业投资者公开发行公司债券(第二期)兑付暨摘牌公告",
+            "title_en": ""
+          },
+          "row_after": {
+            "art_code": "AN202612071832449566",
+            "codes": [
+              {
+                "ann_type": "A,SZA",
+                "inner_code": "25148111442746",
+                "market_code": "0",
+                "short_name": "深天马A",
+                "stock_code": "000050"
+              },
+              {
+                "ann_type": "Bond",
+                "inner_code": "32788387929878",
+                "market_code": "0",
+                "short_name": "21天马02",
+                "stock_code": "149741"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001002008",
+                "column_name": "其他"
+              },
+              {
+                "column_code": "003007009001",
+                "column_name": "摘牌公告"
+              },
+              {
+                "column_code": "003008001001",
+                "column_name": "一般兑付公告"
+              }
+            ],
+            "eiTime": "2026-12-07 17:10:33:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "331",
+            "title": "深天马Ａ:2021年面向专业投资者公开发行公司债券(第二期)兑付暨摘牌公告",
+            "title_ch": "深天马Ａ:2021年面向专业投资者公开发行公司债券(第二期)兑付暨摘牌公告",
+            "title_en": ""
+          },
+          "original_pdf_sha256": "85d82a4bc379844cc974151973d76aa1396d9243163f2dd0f46be6c3281530f3",
+          "portable_original_pdf": true
+        },
+        "AN202612071832450061": {
+          "document": "董事会薪酬与考核委员会关于2024年限制性股票激励计划相关事项的核查意见",
+          "row_before": {
+            "art_code": "AN202612071832450061",
+            "codes": [
+              {
+                "ann_type": "A,CYB",
+                "inner_code": "37316649551366",
+                "market_code": "0",
+                "short_name": "中科环保",
+                "stock_code": "301175"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001003001001003",
+                "column_name": "专项说明/独立意见"
+              },
+              {
+                "column_code": "001003002001",
+                "column_name": "保荐/核查意见"
+              }
+            ],
+            "eiTime": "2026-12-07 17:20:04:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "333",
+            "title": "中科环保:董事会薪酬与考核委员会关于2024年限制性股票激励计划相关事项的核查意见",
+            "title_ch": "中科环保:董事会薪酬与考核委员会关于2024年限制性股票激励计划相关事项的核查意见",
+            "title_en": ""
+          },
+          "row_after": {
+            "art_code": "AN202612071832450061",
+            "codes": [
+              {
+                "ann_type": "A,CYB",
+                "inner_code": "37316649551366",
+                "market_code": "0",
+                "short_name": "中科环保",
+                "stock_code": "301175"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001003001001003",
+                "column_name": "专项说明/独立意见"
+              }
+            ],
+            "eiTime": "2026-12-07 17:20:04:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:02:01",
+            "source_type": "333",
+            "title": "中科环保:董事会薪酬与考核委员会关于2024年限制性股票激励计划相关事项的核查意见",
+            "title_ch": "中科环保:董事会薪酬与考核委员会关于2024年限制性股票激励计划相关事项的核查意见",
+            "title_en": ""
+          },
+          "original_pdf_sha256": "1a2b2a9577422f31185119820d27cb36d562181b24335674262777f744117d4e",
+          "portable_original_pdf": true
+        },
+        "AN202612071832453312": {
+          "document": "深圳市天健（集团）股份有限公司2024年面向专业投资者公开发行可续期公司债券更名公告",
+          "row_before": {
+            "art_code": "AN202612071832453312",
+            "codes": [
+              {
+                "ann_type": "A,SZA",
+                "inner_code": "17045477872378",
+                "market_code": "0",
+                "short_name": "天健集团",
+                "stock_code": "000090"
+              },
+              {
+                "ann_type": "Bond,SZBond",
+                "inner_code": "42318155282714",
+                "market_code": "0",
+                "short_name": "26天健Y2",
+                "stock_code": "525137"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001002008",
+                "column_name": "其他"
+              },
+              {
+                "column_code": "003006002009014",
+                "column_name": "一般债券更名公告"
+              }
+            ],
+            "eiTime": "2026-12-07 18:38:07:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "331",
+            "title": "天健集团:深圳市天健(集团)股份有限公司2024年面向专业投资者公开发行可续期公司债券更名公告",
+            "title_ch": "天健集团:深圳市天健(集团)股份有限公司2024年面向专业投资者公开发行可续期公司债券更名公告",
+            "title_en": ""
+          },
+          "row_after": {
+            "art_code": "AN202612071832453312",
+            "codes": [
+              {
+                "ann_type": "A,SZA",
+                "inner_code": "17045477872378",
+                "market_code": "0",
+                "short_name": "天健集团",
+                "stock_code": "000090"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001002008",
+                "column_name": "其他"
+              },
+              {
+                "column_code": "003006002009014",
+                "column_name": "一般债券更名公告"
+              }
+            ],
+            "eiTime": "2026-12-07 18:38:07:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "331",
+            "title": "天健集团:深圳市天健(集团)股份有限公司2024年面向专业投资者公开发行可续期公司债券更名公告",
+            "title_ch": "天健集团:深圳市天健(集团)股份有限公司2024年面向专业投资者公开发行可续期公司债券更名公告",
+            "title_en": ""
+          },
+          "original_pdf_sha256": "528591832adacc984f1208dc9fb78f33d9124d185b236146cf65b070c5fb709d",
+          "portable_original_pdf": true
+        },
+        "AN202612071832453337": {
+          "document": "深圳市天健（集团）股份有限公司2026年面向专业投资者公开发行可续期公司债券（第二期）募集说明书",
+          "row_before": {
+            "art_code": "AN202612071832453337",
+            "codes": [
+              {
+                "ann_type": "A,SZA",
+                "inner_code": "17045477872378",
+                "market_code": "0",
+                "short_name": "天健集团",
+                "stock_code": "000090"
+              },
+              {
+                "ann_type": "Bond,SZBond",
+                "inner_code": "42318155282714",
+                "market_code": "0",
+                "short_name": "26天健Y2",
+                "stock_code": "525137"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001002008",
+                "column_name": "其他"
+              },
+              {
+                "column_code": "003006001005001",
+                "column_name": "一般债券募集说明书"
+              }
+            ],
+            "eiTime": "2026-12-07 18:37:38:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "331",
+            "title": "天健集团:深圳市天健(集团)股份有限公司2026年面向专业投资者公开发行可续期公司债券(第二期)募集说明书",
+            "title_ch": "天健集团:深圳市天健(集团)股份有限公司2026年面向专业投资者公开发行可续期公司债券(第二期)募集说明书",
+            "title_en": ""
+          },
+          "row_after": {
+            "art_code": "AN202612071832453337",
+            "codes": [
+              {
+                "ann_type": "A,SZA",
+                "inner_code": "17045477872378",
+                "market_code": "0",
+                "short_name": "天健集团",
+                "stock_code": "000090"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001002008",
+                "column_name": "其他"
+              },
+              {
+                "column_code": "003006001005001",
+                "column_name": "一般债券募集说明书"
+              }
+            ],
+            "eiTime": "2026-12-07 18:37:38:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "331",
+            "title": "天健集团:深圳市天健(集团)股份有限公司2026年面向专业投资者公开发行可续期公司债券(第二期)募集说明书",
+            "title_ch": "天健集团:深圳市天健(集团)股份有限公司2026年面向专业投资者公开发行可续期公司债券(第二期)募集说明书",
+            "title_en": ""
+          },
+          "original_pdf_sha256": "bf33a914f5fd6a9abc496bc0e0e51b25d210df2d9c62867426eb1918e4f8bba3",
+          "portable_original_pdf": false
+        },
+        "AN202612071832453342": {
+          "document": "深圳市天健（集团）股份有限公司2026年面向专业投资者公开发行可续期公司债券（第二期）发行公告",
+          "row_before": {
+            "art_code": "AN202612071832453342",
+            "codes": [
+              {
+                "ann_type": "A,SZA",
+                "inner_code": "17045477872378",
+                "market_code": "0",
+                "short_name": "天健集团",
+                "stock_code": "000090"
+              },
+              {
+                "ann_type": "Bond,SZBond",
+                "inner_code": "42318155282714",
+                "market_code": "0",
+                "short_name": "26天健Y2",
+                "stock_code": "525137"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001002008",
+                "column_name": "其他"
+              },
+              {
+                "column_code": "003006002009002",
+                "column_name": "一般债券发行公告"
+              }
+            ],
+            "eiTime": "2026-12-07 18:37:38:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "331",
+            "title": "天健集团:深圳市天健(集团)股份有限公司2026年面向专业投资者公开发行可续期公司债券(第二期)发行公告",
+            "title_ch": "天健集团:深圳市天健(集团)股份有限公司2026年面向专业投资者公开发行可续期公司债券(第二期)发行公告",
+            "title_en": ""
+          },
+          "row_after": {
+            "art_code": "AN202612071832453342",
+            "codes": [
+              {
+                "ann_type": "A,SZA",
+                "inner_code": "17045477872378",
+                "market_code": "0",
+                "short_name": "天健集团",
+                "stock_code": "000090"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001002008",
+                "column_name": "其他"
+              },
+              {
+                "column_code": "003006002009002",
+                "column_name": "一般债券发行公告"
+              }
+            ],
+            "eiTime": "2026-12-07 18:37:38:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "331",
+            "title": "天健集团:深圳市天健(集团)股份有限公司2026年面向专业投资者公开发行可续期公司债券(第二期)发行公告",
+            "title_ch": "天健集团:深圳市天健(集团)股份有限公司2026年面向专业投资者公开发行可续期公司债券(第二期)发行公告",
+            "title_en": ""
+          },
+          "original_pdf_sha256": "8e1b910e59f104c2ed02d9a974d6fa93b0a406fbf318c6a70105b3f3e19e37f7",
+          "portable_original_pdf": true
+        },
+        "AN202612071832453345": {
+          "document": "深圳市天健（集团）股份有限公司2026年面向专业投资者公开发行可续期公司债券（第二期）信用评级报告",
+          "row_before": {
+            "art_code": "AN202612071832453345",
+            "codes": [
+              {
+                "ann_type": "A,SZA",
+                "inner_code": "17045477872378",
+                "market_code": "0",
+                "short_name": "天健集团",
+                "stock_code": "000090"
+              },
+              {
+                "ann_type": "Bond,SZBond",
+                "inner_code": "42318155282714",
+                "market_code": "0",
+                "short_name": "26天健Y2",
+                "stock_code": "525137"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001002008",
+                "column_name": "其他"
+              },
+              {
+                "column_code": "003009001001",
+                "column_name": "首次评级公告"
+              }
+            ],
+            "eiTime": "2026-12-07 18:37:38:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "331",
+            "title": "天健集团:深圳市天健(集团)股份有限公司2026年面向专业投资者公开发行可续期公司债券(第二期)信用评级报告",
+            "title_ch": "天健集团:深圳市天健(集团)股份有限公司2026年面向专业投资者公开发行可续期公司债券(第二期)信用评级报告",
+            "title_en": ""
+          },
+          "row_after": {
+            "art_code": "AN202612071832453345",
+            "codes": [
+              {
+                "ann_type": "A,SZA",
+                "inner_code": "17045477872378",
+                "market_code": "0",
+                "short_name": "天健集团",
+                "stock_code": "000090"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001002008",
+                "column_name": "其他"
+              },
+              {
+                "column_code": "003009001001",
+                "column_name": "首次评级公告"
+              }
+            ],
+            "eiTime": "2026-12-07 18:37:38:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "331",
+            "title": "天健集团:深圳市天健(集团)股份有限公司2026年面向专业投资者公开发行可续期公司债券(第二期)信用评级报告",
+            "title_ch": "天健集团:深圳市天健(集团)股份有限公司2026年面向专业投资者公开发行可续期公司债券(第二期)信用评级报告",
+            "title_en": ""
+          },
+          "original_pdf_sha256": "ea5ad5ea48b7c73996f5e02e2163271e8e6b60212c2d423edfa1fa6a43411994",
+          "portable_original_pdf": true
+        },
+        "AN202612071832453950": {
+          "document": "董事会审计委员会关于调整公司2025年度向特定对象发行股票相关事项的书面审核意见",
+          "row_before": {
+            "art_code": "AN202612071832453950",
+            "codes": [
+              {
+                "ann_type": "A,CYB",
+                "inner_code": "31093191942438",
+                "market_code": "0",
+                "short_name": "爱司凯",
+                "stock_code": "300521"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001003001001003",
+                "column_name": "专项说明/独立意见"
+              },
+              {
+                "column_code": "001003002001",
+                "column_name": "保荐/核查意见"
+              }
+            ],
+            "eiTime": "2026-12-07 18:52:16:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "333",
+            "title": "爱司凯:董事会审计委员会关于调整公司2025年度向特定对象发行股票相关事项的书面审核意见",
+            "title_ch": "爱司凯:董事会审计委员会关于调整公司2025年度向特定对象发行股票相关事项的书面审核意见",
+            "title_en": ""
+          },
+          "row_after": {
+            "art_code": "AN202612071832453950",
+            "codes": [
+              {
+                "ann_type": "A,CYB",
+                "inner_code": "31093191942438",
+                "market_code": "0",
+                "short_name": "爱司凯",
+                "stock_code": "300521"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001003001001003",
+                "column_name": "专项说明/独立意见"
+              }
+            ],
+            "eiTime": "2026-12-07 18:52:16:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "333",
+            "title": "爱司凯:董事会审计委员会关于调整公司2025年度向特定对象发行股票相关事项的书面审核意见",
+            "title_ch": "爱司凯:董事会审计委员会关于调整公司2025年度向特定对象发行股票相关事项的书面审核意见",
+            "title_en": ""
+          },
+          "original_pdf_sha256": "a93f6beb650f14edb3859a22798cf240fa5dbfe44fe5b0d4eea1df3529025438",
+          "portable_original_pdf": true
+        },
+        "AN202612071832456595": {
+          "document": "关于子公司涉及重大诉讼的进展公告",
+          "row_before": {
+            "art_code": "AN202612071832456595",
+            "codes": [
+              {
+                "ann_type": "A,CYB",
+                "inner_code": "21468830028550",
+                "market_code": "0",
+                "short_name": "兴源环境",
+                "stock_code": "300266"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001002006014",
+                "column_name": "诉讼仲裁"
+              },
+              {
+                "column_code": "001002008",
+                "column_name": "其他"
+              }
+            ],
+            "eiTime": "2026-12-07 20:54:16:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "333",
+            "title": "兴源环境:关于子公司涉及重大诉讼的进展公告",
+            "title_ch": "兴源环境:关于子公司涉及重大诉讼的进展公告",
+            "title_en": ""
+          },
+          "row_after": {
+            "art_code": "AN202612071832456595",
+            "codes": [
+              {
+                "ann_type": "A,CYB",
+                "inner_code": "21468830028550",
+                "market_code": "0",
+                "short_name": "兴源环境",
+                "stock_code": "300266"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001002008",
+                "column_name": "其他"
+              }
+            ],
+            "eiTime": "2026-12-07 20:54:16:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "333",
+            "title": "兴源环境:关于子公司涉及重大诉讼的进展公告",
+            "title_ch": "兴源环境:关于子公司涉及重大诉讼的进展公告",
+            "title_en": ""
+          },
+          "original_pdf_sha256": "ff7914b23d491110a255f9ddbaa3a8e92202bb3e675228416dbd9fdb4d73e99c",
+          "portable_original_pdf": true
+        },
+        "AN202612071832456747": {
+          "document": "中泰证券股份有限公司关于山东美晨科技集团股份有限公司本次交易产业政策和交易类型之独立财务顾问核查意见",
+          "row_before": {
+            "art_code": "AN202612071832456747",
+            "codes": [
+              {
+                "ann_type": "A,CYB",
+                "inner_code": "21858568116070",
+                "market_code": "0",
+                "short_name": "美晨科技",
+                "stock_code": "300237"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001003001001003",
+                "column_name": "专项说明/独立意见"
+              },
+              {
+                "column_code": "001003002001",
+                "column_name": "保荐/核查意见"
+              }
+            ],
+            "eiTime": "2026-12-07 21:00:17:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "333",
+            "title": "美晨科技:中泰证券股份有限公司关于山东美晨科技集团股份有限公司本次交易产业政策和交易类型之独立财务顾问核查意见",
+            "title_ch": "美晨科技:中泰证券股份有限公司关于山东美晨科技集团股份有限公司本次交易产业政策和交易类型之独立财务顾问核查意见",
+            "title_en": ""
+          },
+          "row_after": {
+            "art_code": "AN202612071832456747",
+            "codes": [
+              {
+                "ann_type": "A,CYB",
+                "inner_code": "21858568116070",
+                "market_code": "0",
+                "short_name": "美晨科技",
+                "stock_code": "300237"
+              }
+            ],
+            "columns": [
+              {
+                "column_code": "001003002001",
+                "column_name": "保荐/核查意见"
+              }
+            ],
+            "eiTime": "2026-12-07 21:00:17:000",
+            "language": "0",
+            "listing_state": "0",
+            "notice_date": "2026-12-07 00:00:00",
+            "product_code": "",
+            "sort_date": "2026-12-07 12:00:00",
+            "source_type": "333",
+            "title": "美晨科技:中泰证券股份有限公司关于山东美晨科技集团股份有限公司本次交易产业政策和交易类型之独立财务顾问核查意见",
+            "title_ch": "美晨科技:中泰证券股份有限公司关于山东美晨科技集团股份有限公司本次交易产业政策和交易类型之独立财务顾问核查意见",
+            "title_en": ""
+          },
+          "original_pdf_sha256": "b9faa420e3a3d327a74f2457b6eee8b52c319c481ec1c37bb42b000cec9ffe86",
+          "portable_original_pdf": true
+        }
+      },
+      "risk_projection_sha": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "old_manifest_sha": "1d0c4f618932a882f6bafe2340d1e74637ca6094f3d72ec54c1bd4d73e5e6b81",
+      "new_manifest_sha": "9824e6287de53f590965d8955e60ff855631dbb6271479dff9da1e32aaa1a625",
+      "before_rows": 485,
+      "after_rows": 485,
+      "precision": {
+        "policy": "display_time_same_day_lt_1s_no_close_crossing_v1",
+        "changed_event_count": 384,
+        "maximum_delta_microseconds": 157000,
+        "crossed_integer_second_count": 0,
+        "changed_event_ids_sha256": "e678894f099a94eff7dd5d1672c3bdeffdcfeb19efb87679520ba08723e8fb3d"
+      }
+    }
+  },
+  "files": {
+    "AN202612071832446581.pdf": "3cb68b48f8a4a2549a210e637ddb2320da5315308210c606589133c39bb0bb82",
+    "AN202612071832446581.receipt.json": "d8a27309119f2fc3cfe8daa58d10313fabbe232bfecd4301a2da56a3ce9f5754",
+    "AN202612071832448064.pdf": "c38865f1786372fed1714ded41ae6214bff49b808922b04ff645d6d2a5bc6833",
+    "AN202612071832448064.receipt.json": "4820b253418f6122d9d2272b6be542eae96538a1bd79e6c88b741cb0bb4f1027",
+    "AN202612071832448713.pdf": "5c73b5ad41c938d0880679b14f74a7aea094f67452e5cede8d0aa45877355ec7",
+    "AN202612071832448713.receipt.json": "2885df1a3491e7cee32703718f7e3640824e617319c9edf8ec8cc4625e0ec7e0",
+    "AN202612071832449566.pdf": "85d82a4bc379844cc974151973d76aa1396d9243163f2dd0f46be6c3281530f3",
+    "AN202612071832449566.receipt.json": "d8411bf080bd4c0a39429bbc3d98be8e306ec43150902afb6aaa6917c6f1da27",
+    "AN202612071832450061.pdf": "1a2b2a9577422f31185119820d27cb36d562181b24335674262777f744117d4e",
+    "AN202612071832450061.receipt.json": "732efc9ab2a518ada4dd82a7430ffbdd631dfd468bbed4227af79c2d219ecf67",
+    "AN202612071832453312.pdf": "528591832adacc984f1208dc9fb78f33d9124d185b236146cf65b070c5fb709d",
+    "AN202612071832453312.receipt.json": "2617dbf0392e91aaf45a7587de190f474fc1f693228efcadbc740e1da3caafd6",
+    "AN202612071832453337.receipt.json": "41ab8146946e5172213d51e5af449e0c23ff11ee9f9cddac0b6593dc467a1e55",
+    "AN202612071832453342.pdf": "8e1b910e59f104c2ed02d9a974d6fa93b0a406fbf318c6a70105b3f3e19e37f7",
+    "AN202612071832453342.receipt.json": "eca085e5fe9af6122249a311448a678860bc70db5691df8c19d7d31d6bb9953a",
+    "AN202612071832453345.pdf": "ea5ad5ea48b7c73996f5e02e2163271e8e6b60212c2d423edfa1fa6a43411994",
+    "AN202612071832453345.receipt.json": "0a6fe405923ba6676898c9889ca7657f00220c575a1ea769bb9c46ff8d6bbcc0",
+    "AN202612071832453950.pdf": "a93f6beb650f14edb3859a22798cf240fa5dbfe44fe5b0d4eea1df3529025438",
+    "AN202612071832453950.receipt.json": "7c83cc09304e940f7a14915cbdd943f50dcf3aca902c75a74f26c1d9eeffaa1c",
+    "AN202612071832456595.pdf": "ff7914b23d491110a255f9ddbaa3a8e92202bb3e675228416dbd9fdb4d73e99c",
+    "AN202612071832456595.receipt.json": "fcd8526529abf5fc3b40287346bb30068fd1183b036d083a5b62bd902b4bf9b1",
+    "AN202612071832456747.pdf": "b9faa420e3a3d327a74f2457b6eee8b52c319c481ec1c37bb42b000cec9ffe86",
+    "AN202612071832456747.receipt.json": "762708c3df452e2946c634c2e234c9e6a4d56ba10aa85be3e9738e5dac370421"
+  }
+}

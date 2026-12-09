@@ -1,0 +1,42 @@
+{
+  "id": "AN202612071832449566",
+  "code": "000050",
+  "title": "2021年面向专业投资者公开发行公司债券(第二期)兑付暨摘牌公告",
+  "exact_document_match": true,
+  "em": {
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832449566_1.pdf",
+    "final_url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832449566_1.pdf",
+    "http_status": 200,
+    "requested_at": "2026-12-09T09:27:42.466966+08:00",
+    "observed_at": "2026-12-09T09:27:43.808050+08:00",
+    "sha256": "85d82a4bc379844cc974151973d76aa1396d9243163f2dd0f46be6c3281530f3",
+    "bytes": 185251
+  },
+  "databases": [
+    {
+      "announcement_id": "1225711018",
+      "document": {
+        "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225711018.PDF",
+        "final_url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225711018.PDF",
+        "http_status": 200,
+        "requested_at": "2026-12-09T09:27:43.809241+08:00",
+        "observed_at": "2026-12-09T09:27:47.830343+08:00",
+        "sha256": "85d82a4bc379844cc974151973d76aa1396d9243163f2dd0f46be6c3281530f3",
+        "bytes": 185251
+      }
+    }
+  ],
+  "cninfo_title": "2021年面向专业投资者公开发行公司债券（第二期）兑付暨摘牌公告",
+  "issuer_or_disclosure_mirror": {
+    "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225711018.PDF",
+    "final_url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225711018.PDF",
+    "http_status": 200,
+    "requested_at": "2026-12-09T09:27:43.809241+08:00",
+    "observed_at": "2026-12-09T09:27:47.830343+08:00",
+    "sha256": "85d82a4bc379844cc974151973d76aa1396d9243163f2dd0f46be6c3281530f3",
+    "bytes": 185251
+  },
+  "candidate_titles": [
+    "2021年面向专业投资者公开发行公司债券（第二期）兑付暨摘牌公告"
+  ]
+}

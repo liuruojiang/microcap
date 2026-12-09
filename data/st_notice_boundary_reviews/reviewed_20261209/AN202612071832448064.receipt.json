@@ -1,0 +1,42 @@
+{
+  "id": "AN202612071832448064",
+  "code": "920896",
+  "title": "独立董事专门会议关于2026年股权激励计划授予激励对象名单的核查意见及公示情况说明",
+  "exact_document_match": true,
+  "em": {
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832448064_1.pdf",
+    "final_url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832448064_1.pdf",
+    "http_status": 200,
+    "requested_at": "2026-12-09T09:27:41.756991+08:00",
+    "observed_at": "2026-12-09T09:27:43.692694+08:00",
+    "sha256": "c38865f1786372fed1714ded41ae6214bff49b808922b04ff645d6d2a5bc6833",
+    "bytes": 546731
+  },
+  "databases": [
+    {
+      "announcement_id": "1225711422",
+      "document": {
+        "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225711422.PDF",
+        "final_url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225711422.PDF",
+        "http_status": 200,
+        "requested_at": "2026-12-09T09:27:43.693663+08:00",
+        "observed_at": "2026-12-09T09:27:49.265677+08:00",
+        "sha256": "c38865f1786372fed1714ded41ae6214bff49b808922b04ff645d6d2a5bc6833",
+        "bytes": 546731
+      }
+    }
+  ],
+  "cninfo_title": "独立董事专门会议关于2026年股权激励计划授予激励对象名单的核查意见及公示情况说明",
+  "issuer_or_disclosure_mirror": {
+    "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225711422.PDF",
+    "final_url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225711422.PDF",
+    "http_status": 200,
+    "requested_at": "2026-12-09T09:27:43.693663+08:00",
+    "observed_at": "2026-12-09T09:27:49.265677+08:00",
+    "sha256": "c38865f1786372fed1714ded41ae6214bff49b808922b04ff645d6d2a5bc6833",
+    "bytes": 546731
+  },
+  "candidate_titles": [
+    "独立董事专门会议关于2026年股权激励计划授予激励对象名单的核查意见及公示情况说明"
+  ]
+}

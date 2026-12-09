@@ -1,0 +1,42 @@
+{
+  "id": "AN202612071832450061",
+  "code": "301175",
+  "title": "董事会薪酬与考核委员会关于2024年限制性股票激励计划相关事项的核查意见",
+  "exact_document_match": true,
+  "em": {
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832450061_1.pdf",
+    "final_url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832450061_1.pdf",
+    "http_status": 200,
+    "requested_at": "2026-12-09T09:27:46.057787+08:00",
+    "observed_at": "2026-12-09T09:27:47.098289+08:00",
+    "sha256": "1a2b2a9577422f31185119820d27cb36d562181b24335674262777f744117d4e",
+    "bytes": 48051
+  },
+  "databases": [
+    {
+      "announcement_id": "1225711272",
+      "document": {
+        "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225711272.PDF",
+        "final_url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225711272.PDF",
+        "http_status": 200,
+        "requested_at": "2026-12-09T09:27:47.099008+08:00",
+        "observed_at": "2026-12-09T09:27:49.023034+08:00",
+        "sha256": "1a2b2a9577422f31185119820d27cb36d562181b24335674262777f744117d4e",
+        "bytes": 48051
+      }
+    }
+  ],
+  "cninfo_title": "董事会薪酬与考核委员会关于2024年限制性股票激励计划相关事项的核查意见",
+  "issuer_or_disclosure_mirror": {
+    "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225711272.PDF",
+    "final_url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225711272.PDF",
+    "http_status": 200,
+    "requested_at": "2026-12-09T09:27:47.099008+08:00",
+    "observed_at": "2026-12-09T09:27:49.023034+08:00",
+    "sha256": "1a2b2a9577422f31185119820d27cb36d562181b24335674262777f744117d4e",
+    "bytes": 48051
+  },
+  "candidate_titles": [
+    "董事会薪酬与考核委员会关于2024年限制性股票激励计划相关事项的核查意见"
+  ]
+}

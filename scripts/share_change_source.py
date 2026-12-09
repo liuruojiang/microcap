@@ -86,10 +86,17 @@ EXACT_FUTURE_PLAN_603700 = dict(symbol='603700', date='2026-11-26', first_target
     pdf_url='https://pdf.dfcfw.com/pdf/H2_AN202611231831961868_1.pdf',
     pdf_sha256='53ae2736159f0b1da62f708fa9728336d6c1f94d3fe06e4079667a86d4af849a',
     pdf_bytes=106138)
+EXACT_FUTURE_PLAN_603616 = dict(symbol='603616', date='2026-12-11', first_target='2026-12-08',
+    provider_notice_date='2026-12-09', announcement_id='AN202612081832483532',
+    before_total_shares=387218000, after_total_shares=387068000,
+    em_row_sha256='b5f220645f63b95e44ed72ffc4cf33a4240d4d4056c5772f87f3106ee31e73b2',
+    pdf_url='https://pdf.dfcfw.com/pdf/H2_AN202612081832483532_1.pdf',
+    pdf_sha256='f3359fd4067d15766aa4bdc0eae4721f49b6870cc0932c66233329bab6bd096d',
+    pdf_bytes=133128)
 
 
 def _later_future_plan(symbol, end):
-    for review in (EXACT_FUTURE_PLAN_688092, EXACT_FUTURE_PLAN_603700):
+    for review in (EXACT_FUTURE_PLAN_688092, EXACT_FUTURE_PLAN_603700, EXACT_FUTURE_PLAN_603616):
         if symbol == review['symbol'] and review.get('first_target', '') <= end < review['date']:
             return review
     return None
@@ -167,12 +174,29 @@ EXACT_LATE_STRUCTURE_301355 = dict(symbol='301355', announcement_id='AN202612011
     pdf_sha256='b090eeca17995bcd8a8cd88ee48962c9f8e74f6ff904eec8bab3200d439183d6',
     pdf_bytes=181705, allow_late_target_observation=True)
 
+# The issuer PDFs identify the current pre-buyback capital structure. The
+# dated market rows corroborate the unrestricted-share transfer and unchanged
+# totals. The following-day Sina report is evidence, never a share event.
+EXACT_LATE_STRUCTURE_301272 = dict(symbol='301272', announcement_id='AN202612081832486117',
+    provider_notice_date='2026-12-09', total_shares=58396470,
+    row_sha256_by_day={'2026-12-08': '3b0002c4ee41bb5abb07043f4f626279bb1f196298601ac041674ea01686613a'},
+    pdf_url='https://pdf.dfcfw.com/pdf/H2_AN202612081832486117_1.pdf',
+    pdf_sha256='2601d25213885acb7cfe70933ab8ea5c73f510ac6d7333e9c6cee4f2603b5fdc',
+    pdf_bytes=174198, allow_late_target_observation=True, unrestricted_share_transfer=3535472)
+EXACT_LATE_STRUCTURE_301300 = dict(symbol='301300', announcement_id='AN202612081832485916',
+    provider_notice_date='2026-12-09', total_shares=65429000,
+    row_sha256_by_day={'2026-12-08': 'f3f472139fceaf0629bf75c97adbb62271d8d6462ac862007143fb8928667f22'},
+    pdf_url='https://pdf.dfcfw.com/pdf/H2_AN202612081832485916_1.pdf',
+    pdf_sha256='29f9e311d3d551bd5b2c8d6c1ab51b9545e2157c0724ddf629e2587af28cc687',
+    pdf_bytes=122431, allow_late_target_observation=True, unrestricted_share_transfer=-1072163)
+
 
 FUTURE_STRUCTURE_REVIEWS = {
     review['symbol']: review for review in (
         EXACT_FUTURE_STRUCTURE_000663, EXACT_FUTURE_STRUCTURE_002858,
         EXACT_FUTURE_STRUCTURE_301429, EXACT_FUTURE_STRUCTURE_300535,
         EXACT_FUTURE_STRUCTURE_603900, EXACT_LATE_STRUCTURE_301355,
+        EXACT_LATE_STRUCTURE_301272, EXACT_LATE_STRUCTURE_301300,
     )
 }
 
@@ -802,6 +826,7 @@ def verify_dated_window(manifest, *, symbol, previous_day, end, previous_candida
         later_plan=dict(date=review['date'],total_shares_10k=str(Decimal(review['after_total_shares'])/10000))
     future_structure_rows=[];current_structure_rows=[];reviewed_structure_rows=[];optional_structure_plans=[]
     late_target_structure=None
+    transfer_report=None
     review=_structure_review(symbol)
     if 'later_structure_documents' in files:
         # A later provider date can become an observed zero-total-change
@@ -845,11 +870,27 @@ def verify_dated_window(manifest, *, symbol, previous_day, end, previous_candida
                                   and n.amount(row['LIMITED_SHARES'])+n.amount(row['UNLIMITED_SHARES'])==review['total_shares']))
                          and Decimal(str(row['LIMITED_SHARES_CHANGE']))+Decimal(str(row['UNLIMITED_SHARES_CHANGE']))==0,
                          'future structure exact row/total differs')
+                    transfer=review.get('unrestricted_share_transfer', 0)
+                    if transfer and previous_day<ds<=end:
+                        index=sessions.index(ds)
+                        dated_rows={item['TRADE_DATE'][:10]:item for item in result['data']}
+                        free=n.amount(row['UNLIMITED_SHARES'])
+                        need(index>0 and observed[sessions[index-1]]==dated_total
+                             and n.amount(dated_rows[sessions[index-1]]['FREE_SHARES_A'])==free-transfer
+                             and n.amount(dated_rows[ds]['FREE_SHARES_A'])==free,
+                             'dated unrestricted share transfer differs')
+                    if transfer and ds<=end:
+                        need(transfer_report is None and row['LIMITED_SHARES_CHANGE']==-transfer
+                             and row['UNLIMITED_SHARES_CHANGE']==transfer
+                             and n.clock(pdf_receipt['http_start'])>=datetime.fromisoformat(
+                                 review['provider_notice_date']+'T00:00:00+08:00'),
+                             'exact unrestricted share transfer differs')
+                        transfer_report=dict(date=review['provider_notice_date'],total_shares_10k=str(dated_total))
                     if ds<=end<review['provider_notice_date']:
                         need(review.get('allow_late_target_observation') is True and ds==end
                              and late_target_structure is None and later_review is None
-                             and before==dated_total and n.integer(row['LIMITED_SHARES_CHANGE'])==0
-                             and n.integer(row['UNLIMITED_SHARES_CHANGE'])==0
+                             and before==dated_total and (transfer or (n.integer(row['LIMITED_SHARES_CHANGE'])==0
+                                  and n.integer(row['UNLIMITED_SHARES_CHANGE'])==0))
                              and n.clock(pdf_receipt['http_start'])>=datetime.fromisoformat(
                                  review['provider_notice_date']+'T00:00:00+08:00'),
                              'late target structural observation does not meet the exact neutral review')
@@ -871,8 +912,10 @@ def verify_dated_window(manifest, *, symbol, previous_day, end, previous_candida
                                   bound=bound,now=now,root=root)
     sina_raw,_=n._artifact(files['sina'],bound,url=n.SINA_URL.format(symbol=symbol),params={},end=end,now=now)
     sina_later_present=False
+    required_reports=[transfer_report] if transfer_report and transfer_report['date']>end else []
+    sina_plans=plans+required_reports
     try:
-        sina=n.parse_sina_total_history(sina_raw,symbol=symbol,observed_session=end,allowed_future_plans=plans)
+        sina=n.parse_sina_total_history(sina_raw,symbol=symbol,observed_session=end,allowed_future_plans=sina_plans)
     except ValueError as error:
         if optional_structure_plans and str(error)=='Sina TotalStock: future event/report date without exact reviewed plan':
             from itertools import combinations
@@ -880,7 +923,7 @@ def verify_dated_window(manifest, *, symbol, previous_day, end, previous_candida
             for count in range(1,len(optional_structure_plans)+1):
                 for subset in combinations(optional_structure_plans,count):
                     try:
-                        sina=n.parse_sina_total_history(sina_raw,symbol=symbol,observed_session=end,allowed_future_plans=plans+list(subset))
+                        sina=n.parse_sina_total_history(sina_raw,symbol=symbol,observed_session=end,allowed_future_plans=sina_plans+list(subset))
                     except ValueError as mismatch:
                         if str(mismatch) not in ('Sina TotalStock: future event/report date without exact reviewed plan',
                                                 'Sina TotalStock: unused reviewed future plan or mismatched future inventory'):raise
@@ -895,12 +938,23 @@ def verify_dated_window(manifest, *, symbol, previous_day, end, previous_candida
         # independently reviewed future date and quantity; unknown futures fail.
         else:
             sina=n.parse_sina_total_history(sina_raw,symbol=symbol,observed_session=end,
-                allowed_future_plans=plans+[later_plan])
+                allowed_future_plans=sina_plans+[later_plan])
             sina_later_present=True
     records=sina['records'];prior=[r for r in records if r['provider_date']<=previous_day]
     need(prior and n.amount(prior[-1]['total_shares_10k'])==before,'Sina boundary differs from certified history')
     tail=[r for r in records if previous_day<r['provider_date']<=end]
     latest=before;events=[];structure_events=[];structure_reobservations=[]
+    if transfer_report:
+        notice=[item for item in records if item['provider_date']==transfer_report['date']]
+        need(len(notice)==1 and n.amount(notice[0]['total_shares_10k'])==n.amount(transfer_report['total_shares_10k']),
+             'Sina did not corroborate the exact structure report')
+        tail=[item for item in tail if item!=notice[0]]
+        structure_date=current_structure_rows[0]['END_DATE'][:10]
+        if previous_day<structure_date:
+            structure_reobservations.append(dict(date=structure_date,
+                total_shares_10k=transfer_report['total_shares_10k'],announcement_id=review['announcement_id'],
+                issuer_document_sha256=review['pdf_sha256'],sina_report_date=transfer_report['date'],
+                old_total_unchanged=True,execution_or_legal_effect_not_asserted=True))
     for event in tail:
         value=n.amount(event['total_shares_10k'])
         matches=[row for row in bounded if n._em_date(row['END_DATE']).isoformat()==event['provider_date']
