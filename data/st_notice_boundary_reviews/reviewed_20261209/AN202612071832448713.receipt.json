@@ -1,0 +1,42 @@
+{
+  "id": "AN202612071832448713",
+  "code": "300607",
+  "title": "董事会薪酬与考核委员会关于公司2026年限制性股票激励计划激励对象名单的公示情况及核查意见的说明",
+  "exact_document_match": true,
+  "em": {
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832448713_1.pdf",
+    "final_url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832448713_1.pdf",
+    "http_status": 200,
+    "requested_at": "2026-12-09T09:27:41.791022+08:00",
+    "observed_at": "2026-12-09T09:27:43.140143+08:00",
+    "sha256": "5c73b5ad41c938d0880679b14f74a7aea094f67452e5cede8d0aa45877355ec7",
+    "bytes": 78834
+  },
+  "databases": [
+    {
+      "announcement_id": "1225710842",
+      "document": {
+        "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225710842.PDF",
+        "final_url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225710842.PDF",
+        "http_status": 200,
+        "requested_at": "2026-12-09T09:27:43.141482+08:00",
+        "observed_at": "2026-12-09T09:27:47.401634+08:00",
+        "sha256": "5c73b5ad41c938d0880679b14f74a7aea094f67452e5cede8d0aa45877355ec7",
+        "bytes": 78834
+      }
+    }
+  ],
+  "cninfo_title": "董事会薪酬与考核委员会关于公司2026年限制性股票激励计划激励对象名单的公示情况及核查意见的说明",
+  "issuer_or_disclosure_mirror": {
+    "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225710842.PDF",
+    "final_url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225710842.PDF",
+    "http_status": 200,
+    "requested_at": "2026-12-09T09:27:43.141482+08:00",
+    "observed_at": "2026-12-09T09:27:47.401634+08:00",
+    "sha256": "5c73b5ad41c938d0880679b14f74a7aea094f67452e5cede8d0aa45877355ec7",
+    "bytes": 78834
+  },
+  "candidate_titles": [
+    "董事会薪酬与考核委员会关于公司2026年限制性股票激励计划激励对象名单的公示情况及核查意见的说明"
+  ]
+}

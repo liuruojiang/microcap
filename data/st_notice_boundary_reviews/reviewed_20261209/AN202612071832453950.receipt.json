@@ -1,0 +1,42 @@
+{
+  "id": "AN202612071832453950",
+  "code": "300521",
+  "title": "董事会审计委员会关于调整公司2025年度向特定对象发行股票相关事项的书面审核意见",
+  "exact_document_match": true,
+  "em": {
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832453950_1.pdf",
+    "final_url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832453950_1.pdf",
+    "http_status": 200,
+    "requested_at": "2026-12-09T09:27:51.919696+08:00",
+    "observed_at": "2026-12-09T09:27:53.083150+08:00",
+    "sha256": "a93f6beb650f14edb3859a22798cf240fa5dbfe44fe5b0d4eea1df3529025438",
+    "bytes": 66380
+  },
+  "databases": [
+    {
+      "announcement_id": "1225712161",
+      "document": {
+        "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225712161.PDF",
+        "final_url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225712161.PDF",
+        "http_status": 200,
+        "requested_at": "2026-12-09T09:27:53.083911+08:00",
+        "observed_at": "2026-12-09T09:27:56.843927+08:00",
+        "sha256": "a93f6beb650f14edb3859a22798cf240fa5dbfe44fe5b0d4eea1df3529025438",
+        "bytes": 66380
+      }
+    }
+  ],
+  "cninfo_title": "董事会审计委员会关于调整公司2025年度向特定对象发行股票相关事项的书面审核意见",
+  "issuer_or_disclosure_mirror": {
+    "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225712161.PDF",
+    "final_url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225712161.PDF",
+    "http_status": 200,
+    "requested_at": "2026-12-09T09:27:53.083911+08:00",
+    "observed_at": "2026-12-09T09:27:56.843927+08:00",
+    "sha256": "a93f6beb650f14edb3859a22798cf240fa5dbfe44fe5b0d4eea1df3529025438",
+    "bytes": 66380
+  },
+  "candidate_titles": [
+    "董事会审计委员会关于调整公司2025年度向特定对象发行股票相关事项的书面审核意见"
+  ]
+}

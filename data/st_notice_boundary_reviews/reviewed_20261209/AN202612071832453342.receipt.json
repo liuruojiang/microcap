@@ -1,0 +1,42 @@
+{
+  "id": "AN202612071832453342",
+  "code": "000090",
+  "title": "深圳市天健(集团)股份有限公司2026年面向专业投资者公开发行可续期公司债券(第二期)发行公告",
+  "exact_document_match": true,
+  "em": {
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832453342_1.pdf",
+    "final_url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832453342_1.pdf",
+    "http_status": 200,
+    "requested_at": "2026-12-09T09:27:49.024912+08:00",
+    "observed_at": "2026-12-09T09:27:51.693824+08:00",
+    "sha256": "8e1b910e59f104c2ed02d9a974d6fa93b0a406fbf318c6a70105b3f3e19e37f7",
+    "bytes": 957954
+  },
+  "databases": [
+    {
+      "announcement_id": "1225711772",
+      "document": {
+        "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225711772.PDF",
+        "final_url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225711772.PDF",
+        "http_status": 200,
+        "requested_at": "2026-12-09T09:27:51.695313+08:00",
+        "observed_at": "2026-12-09T09:27:55.203277+08:00",
+        "sha256": "8e1b910e59f104c2ed02d9a974d6fa93b0a406fbf318c6a70105b3f3e19e37f7",
+        "bytes": 957954
+      }
+    }
+  ],
+  "cninfo_title": "深圳市天健（集团）股份有限公司2026年面向专业投资者公开发行可续期公司债券（第二期）发行公告",
+  "issuer_or_disclosure_mirror": {
+    "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225711772.PDF",
+    "final_url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225711772.PDF",
+    "http_status": 200,
+    "requested_at": "2026-12-09T09:27:51.695313+08:00",
+    "observed_at": "2026-12-09T09:27:55.203277+08:00",
+    "sha256": "8e1b910e59f104c2ed02d9a974d6fa93b0a406fbf318c6a70105b3f3e19e37f7",
+    "bytes": 957954
+  },
+  "candidate_titles": [
+    "深圳市天健（集团）股份有限公司2026年面向专业投资者公开发行可续期公司债券（第二期）发行公告"
+  ]
+}

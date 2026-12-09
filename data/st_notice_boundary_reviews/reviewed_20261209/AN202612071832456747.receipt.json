@@ -1,0 +1,42 @@
+{
+  "id": "AN202612071832456747",
+  "code": "300237",
+  "title": "中泰证券股份有限公司关于山东美晨科技集团股份有限公司本次交易产业政策和交易类型之独立财务顾问核查意见",
+  "exact_document_match": true,
+  "em": {
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832456747_1.pdf",
+    "final_url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832456747_1.pdf",
+    "http_status": 200,
+    "requested_at": "2026-12-09T09:28:43.189424+08:00",
+    "observed_at": "2026-12-09T09:28:44.617818+08:00",
+    "sha256": "b9faa420e3a3d327a74f2457b6eee8b52c319c481ec1c37bb42b000cec9ffe86",
+    "bytes": 124063
+  },
+  "databases": [
+    {
+      "announcement_id": "1225712798",
+      "document": {
+        "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225712798.PDF",
+        "final_url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225712798.PDF",
+        "http_status": 200,
+        "requested_at": "2026-12-09T09:28:44.618660+08:00",
+        "observed_at": "2026-12-09T09:28:48.612121+08:00",
+        "sha256": "b9faa420e3a3d327a74f2457b6eee8b52c319c481ec1c37bb42b000cec9ffe86",
+        "bytes": 124063
+      }
+    }
+  ],
+  "cninfo_title": "中泰证券股份有限公司关于山东美晨科技集团股份有限公司本次交易产业政策和交易类型之独立财务顾问核查意见",
+  "issuer_or_disclosure_mirror": {
+    "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225712798.PDF",
+    "final_url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225712798.PDF",
+    "http_status": 200,
+    "requested_at": "2026-12-09T09:28:44.618660+08:00",
+    "observed_at": "2026-12-09T09:28:48.612121+08:00",
+    "sha256": "b9faa420e3a3d327a74f2457b6eee8b52c319c481ec1c37bb42b000cec9ffe86",
+    "bytes": 124063
+  },
+  "candidate_titles": [
+    "中泰证券股份有限公司关于山东美晨科技集团股份有限公司本次交易产业政策和交易类型之独立财务顾问核查意见"
+  ]
+}

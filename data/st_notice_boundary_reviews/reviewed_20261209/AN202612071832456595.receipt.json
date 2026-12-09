@@ -1,0 +1,42 @@
+{
+  "id": "AN202612071832456595",
+  "code": "300266",
+  "title": "关于子公司涉及重大诉讼的进展公告",
+  "exact_document_match": true,
+  "em": {
+    "url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832456595_1.pdf",
+    "final_url": "https://pdf.dfcfw.com/pdf/H2_AN202612071832456595_1.pdf",
+    "http_status": 200,
+    "requested_at": "2026-12-09T09:27:54.666309+08:00",
+    "observed_at": "2026-12-09T09:27:56.022399+08:00",
+    "sha256": "ff7914b23d491110a255f9ddbaa3a8e92202bb3e675228416dbd9fdb4d73e99c",
+    "bytes": 175991
+  },
+  "databases": [
+    {
+      "announcement_id": "1225712745",
+      "document": {
+        "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225712745.PDF",
+        "final_url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225712745.PDF",
+        "http_status": 200,
+        "requested_at": "2026-12-09T09:27:56.023669+08:00",
+        "observed_at": "2026-12-09T09:27:59.911402+08:00",
+        "sha256": "ff7914b23d491110a255f9ddbaa3a8e92202bb3e675228416dbd9fdb4d73e99c",
+        "bytes": 175991
+      }
+    }
+  ],
+  "cninfo_title": "关于子公司涉及重大诉讼的进展公告",
+  "issuer_or_disclosure_mirror": {
+    "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225712745.PDF",
+    "final_url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225712745.PDF",
+    "http_status": 200,
+    "requested_at": "2026-12-09T09:27:56.023669+08:00",
+    "observed_at": "2026-12-09T09:27:59.911402+08:00",
+    "sha256": "ff7914b23d491110a255f9ddbaa3a8e92202bb3e675228416dbd9fdb4d73e99c",
+    "bytes": 175991
+  },
+  "candidate_titles": [
+    "关于子公司涉及重大诉讼的进展公告"
+  ]
+}
