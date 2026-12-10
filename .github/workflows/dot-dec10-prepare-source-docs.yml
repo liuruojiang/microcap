@@ -1,0 +1,58 @@
+name: Stage exact verified Dec 10 issuer source fixtures
+on:
+  push:
+    branches: [dot/microcap-dec10-doc-prep]
+    paths: [.github/workflows/dot-dec10-prepare-source-docs.yml]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'liuruojiang/microcap' && github.event.head_commit.message == 'Stage verified public issuer sources on the isolated Dec 10 review branch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: dot/microcap-dec10-source-review
+      - name: Verify issuer files and integrate only the matched review branch
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = '0697b846f8718ee1023af25c4842a4516692cedd'
+          test "$(git branch --show-current)" = 'dot/microcap-dec10-source-review'
+          d=data/st_notice_boundary_reviews/reviewed_20261210_dec08
+          mkdir -p "$d"
+          capture() {
+            id=$1 expected=$2 bytes=$3
+            file="$d/$id.pdf"
+            curl --fail --silent --show-error --location --proto '=https' --max-time 35 --max-filesize 6000000 "https://pdf.dfcfw.com/pdf/H2_${id}_1.pdf" -o "$file"
+            echo "$expected  $file" | sha256sum -c
+            test "$(wc -c < "$file" | tr -d ' ')" = "$bytes"
+          }
+          capture AN202612101832576364 aee7b7718d8169c4fa1a3fd45af992b79a9c59ac2b8225b8b541ed7e949e5e8d 158508
+          capture AN202612071832452470 33482f43e3e2890e28440d8581c89ae2ba002dd2ed0f2b9ae3190049b173e1fe 116925
+          capture AN202612071832452471 290be11c0b840f2b3d15df7a5ed27a91fba3daa777a916537ad619761e89f75f 396549
+          python -B - <<'PY'
+          from pathlib import Path
+          p=Path("scripts/st_notice_boundary_review.py")
+          old=p.read_text()
+          declaration="def reviewed_additions(previous, current, precision):\n"
+          assert old.count(declaration)==1
+          new=old.replace(declaration, """from scripts.st_notice_boundary_20261210_dec08 import SOURCE_FILES as DEC10_DEC08_SOURCE_FILES
+          SOURCE_FILES += DEC10_DEC08_SOURCE_FILES
+
+
+          def reviewed_additions(previous, current, precision):
+              from scripts.st_notice_boundary_20261210_dec08 import reviewed_boundary as dec10_dec08
+              exact = dec10_dec08(previous, current, precision)
+              if exact is not None:
+                  return exact
+          """)
+          compile(new,str(p),"exec")
+          p.write_text(new)
+          PY
+          git add -- scripts/st_notice_boundary_review.py "$d/AN202612101832576364.pdf" "$d/AN202612071832452470.pdf" "$d/AN202612071832452471.pdf"
+          python -B scripts/storage_git_guard.py
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Bind exact public issuer documents to the Dec 8 notice boundary review'
+          git push origin HEAD:refs/heads/dot/microcap-dec10-source-review
+          git rev-parse HEAD
