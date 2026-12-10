@@ -41,6 +41,7 @@ PRODUCERS = frozenset({PRODUCER,'d09b53af78767370a7ecb2bf4ebe6e3527d2eacc','0759
     '6617954f17d3d94e85f79429ad35a18e269c9fe1',
     'bf14455dbfe8fc8631abd0846e0c7acf1e0ed347',
     'b842c091458f2f6faa16243046366f07028bc9a3',
+    'a58f2f20348b4b5ed9270f08e65b1afa8943917d',
     '3344e403ff01e17ef45b745a704a240e0917720b'})
 ARCHIVED_PROOF_READER = (
     'a9ee19c96df52517d45b0d7e56f82a4b7c924cdaaa72f2818c0a32f7d772a83e',
@@ -230,6 +231,13 @@ def validate_source_contract(root, manifest):
         prior = review[share_name]
         dec04_successors.append({**review, share_name: (prior[0], dec04[1])})
     reviews = (*reviews, *dec04_successors)
+    # Admit the exact December 8 producer under the two 301429 reobservations.
+    # The new producer uses the same share verifier bytes as this reader.
+    if manifest['runtime_sha'] == 'b842c091458f2f6faa16243046366f07028bc9a3':
+        reviews = (*reviews, {share_name: (
+            '55e9617c6042977c1a47836efec508fb4bcaed0f0df4116afa6b9231ad5fb8c3',
+            '64c00b1a3f680d759d4224e4e0164f899f8998a799bb7aab83e5eed7e8a4def1',
+        )})
     if changed and not any(changed==set(review) and all((old[n],current[n])==pair for n,pair in review.items()) for review in reviews):
         raise ValueError('Unreviewed scoped source consumer code successor')
     return current
