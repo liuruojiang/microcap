@@ -526,7 +526,15 @@ from scripts.st_notice_boundary_20261209 import SOURCE_FILES as DEC09_SOURCE_FIL
 SOURCE_FILES += DEC09_SOURCE_FILES
 
 
+from scripts.st_notice_boundary_20261210_dec08 import SOURCE_FILES as DEC10_DEC08_SOURCE_FILES
+SOURCE_FILES += DEC10_DEC08_SOURCE_FILES
+
+
 def reviewed_additions(previous, current, precision):
+    from scripts.st_notice_boundary_20261210_dec08 import reviewed_boundary as dec10_dec08
+    exact = dec10_dec08(previous, current, precision)
+    if exact is not None:
+        return exact
     from scripts.st_notice_boundary_20261209 import reviewed_boundary as dec09
     exact = dec09(previous, current, precision)
     if exact is not None:
