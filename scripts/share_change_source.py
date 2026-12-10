@@ -206,7 +206,26 @@ FUTURE_STRUCTURE_REVIEWS = {
 }
 
 
-def _structure_review(symbol):
+# Exact Dec 10 check only. The issuer's 2026-094 disclosure independently
+# confirms the catalog totals before/after its Dec 16 unlock. Its Dec 11 line
+# is a catalog observation of the disclosed pre-unlock structure, not proof
+# of the effective date of the 12,231-share difference from the Dec 10 close.
+EXACT_DEC10_STRUCTURE_300995 = dict(
+    symbol='300995', announcement_id='AN202612101832583655',
+    provider_notice_date='2026-12-11', total_shares=92211057,
+    row_sha256_by_day={
+        '2026-12-11': '0443b77ca16cf539dd4f83577410e792f95cfe2e7e1fa07e366c9633d1dd6442',
+        '2026-12-16': '8e775518f50df17984e65f2290e8727173564dd0217b11dbd4ddde3ba67550d1',
+    }, dated_free_shares=60942763,
+    pdf_url='https://pdf.dfcfw.com/pdf/H2_AN202612101832583655_1.pdf',
+    pdf_sha256='90a936d88d38cea725a06d967f47fc1c4516255a1bb323e2e5cd1bdddfe1b14c',
+    pdf_bytes=120007,
+)
+
+
+def _structure_review(symbol, end):
+    if symbol=='300995' and end=='2026-12-10':
+        return EXACT_DEC10_STRUCTURE_300995
     return FUTURE_STRUCTURE_REVIEWS.get(symbol, EXACT_FUTURE_STRUCTURE_301429)
 
 # Observed through Google/Cloudflare/Ali DNS and verified against the real
@@ -832,12 +851,16 @@ def verify_dated_window(manifest, *, symbol, previous_day, end, previous_candida
     future_structure_rows=[];current_structure_rows=[];reviewed_structure_rows=[];optional_structure_plans=[]
     late_target_structure=None
     transfer_report=None
-    review=_structure_review(symbol)
+    review=_structure_review(symbol, end)
     if 'later_structure_documents' in files:
         # A later provider date can become an observed zero-total-change
         # reobservation. That does not make the Nov12 unlock plan executed,
         # nor does it authorize a legal effective date or a new share total.
         need(symbol==review['symbol'],'structure catalog issuer differs')
+        if 'dated_free_shares' in review:
+            closing=[item for item in result['data'] if item['TRADE_DATE'][:10]==end]
+            need(len(closing)==1 and n.amount(closing[0]['FREE_SHARES_A'])==review['dated_free_shares'],
+                 'review target structure does not match independent closing float')
         docs=files['later_structure_documents']
         need(len(docs)==1 and docs[0].get('announcement_id')==review['announcement_id'],
              'future structure document inventory differs')
@@ -971,7 +994,7 @@ def verify_dated_window(manifest, *, symbol, previous_day, end, previous_candida
                 # Both dated market totals and Sina have now observed this
                 # provider date. Its exact reviewed row is total-neutral; keep
                 # the certified CSV byte-for-byte and do not call it execution.
-                review=_structure_review(symbol)
+                review=_structure_review(symbol, end)
                 need(symbol==review['symbol'] and event['provider_date'] in review['row_sha256_by_day']
                      and value*10000==review['total_shares'],
                      'current structural reobservation is not the exact reviewed total')
@@ -1088,10 +1111,10 @@ def verify_dated_window(manifest, *, symbol, previous_day, end, previous_candida
             issuer_document_sha256=review['pdf_sha256'],unchanged_total_shares=review['total_shares'],
             execution_or_legal_effect_not_asserted=True)
     if future_structure_rows:
-        facts['future_structure_not_consumed']=dict(announcement_id=_structure_review(symbol)['announcement_id'],
+        facts['future_structure_not_consumed']=dict(announcement_id=_structure_review(symbol, end)['announcement_id'],
             provider_dates=sorted(r['END_DATE'][:10] for r in future_structure_rows),
-            total_shares_unchanged=_structure_review(symbol)['total_shares'],
-            issuer_document_sha256=_structure_review(symbol)['pdf_sha256'],
+            total_shares_unchanged=_structure_review(symbol, end)['total_shares'],
+            issuer_document_sha256=_structure_review(symbol, end)['pdf_sha256'],
             execution_or_legal_effect_not_asserted=True)
     if later_plan is not None:
         facts['future_plan_not_consumed']=dict(**later_plan,
@@ -1185,6 +1208,26 @@ def collect_dated_window(*, root, symbol, previous_day, end, candidate):
         path=(source/relative).resolve()
         n.require(path.is_relative_to(source.resolve()),'dated window source escaped root')
         raw=path.read_bytes();n.require(_sha(raw)==digest,'dated window source hash differs');return raw
+    # The completed Dec 10 capture already owns its immutable backup quote
+    # attempt. Resume only that exact original collection; do not query again
+    # under the same proof identity or treat a later quote as its original.
+    if (symbol,end,identity)==('301429','2026-12-10','8bba242771d6e7520ab2cdeccb1705dc4271bf5d892090f7d8320f3708227243'):
+        saved=directory/'collection.json'
+        if saved.is_file():
+            observed=saved.read_bytes()
+            n.require(_sha(observed)=='dea8082fc59dba7b4678d4dc03a955825495d0cceb4ef6ba70e5ae2623f4fd59',
+                      'verified Dec 10 frozen collection differs')
+            manifest=json.loads(observed)
+            proposed,facts=verify_dated_window(manifest,symbol=symbol,previous_day=previous_day,end=end,
+                                              previous_candidate=candidate,bound=bound,root=root)
+            manifest['verified_facts']=facts
+            raw=json.dumps(manifest,ensure_ascii=False,indent=2).encode('utf8')
+            path=directory/'manifest.json'
+            if path.exists():
+                n.require(path.read_bytes()==raw,'verified Dec 10 dated manifest differs')
+            else:
+                _atomic(path,raw)
+            return proposed,dict(path=path.relative_to(source).as_posix(),sha256=_sha(raw))
     def save(url,params,purpose):
         return _dated_public_observation(directory=directory,source=source,url=url,params=params,purpose=purpose,end=end)
     files={}
@@ -1199,7 +1242,7 @@ def collect_dated_window(*, root, symbol, previous_day, end, candidate):
     documents=[];reviews=n.plan_reviews(root)
     for entry in files['unfiltered']:
         for row in json.loads((source/entry['raw_path']).read_bytes())['result']['data']:
-            structure=_structure_review(symbol)
+            structure=_structure_review(symbol, end)
             if ((symbol,row.get('INFO_CODE'))==(structure['symbol'],structure['announcement_id'])
                     and row['END_DATE'][:10] in structure['row_sha256_by_day']):
                 # The original issuer document remains required when the

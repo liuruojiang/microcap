@@ -984,6 +984,17 @@ DEC08_DEC09_SHARE_SOURCE_REVIEW = {
 }
 
 
+# Exact old archive and unchanged data bytes only; no source downgrade.
+DEC08_DEC10_SHARE_SOURCE_REVIEW = {
+    **DEC08_DEC09_SHARE_SOURCE_REVIEW,
+    "revision": "exact_20261208_archive_dec10_share_reader",
+    "changes": {"scripts/share_change_source.py": (
+        "55e9617c6042977c1a47836efec508fb4bcaed0f0df4116afa6b9231ad5fb8c3",
+        "7aef97ddc175ba6b08ded0f40469071c9ebc15550b235398abefb2f8e6956012",
+    )},
+}
+
+
 def stock_input_evidence_matches_validated_source(recorded, current, *, root=None) -> bool:
     """Compare freshly computed inputs; allow only the exact reviewed old code.
 
@@ -1025,7 +1036,7 @@ def stock_input_evidence_matches_validated_source(recorded, current, *, root=Non
                    TOTAL_NEUTRAL_SHARE_LEGACY_N9_SOURCE_REVIEW,TOTAL_NEUTRAL_SHARE_NATIVE_N9_SOURCE_REVIEW,
                    NOV12_ARCHIVE_SHARE_SOURCE_REVIEW, NOV12_688511_SHARE_SOURCE_REVIEW,
                    NOV26_DEC01_SHARE_SOURCE_REVIEW, DEC02_DEC04_SHARE_SOURCE_REVIEW,
-                   DEC07_DEC08_SHARE_SOURCE_REVIEW, DEC08_DEC09_SHARE_SOURCE_REVIEW):
+                   DEC07_DEC08_SHARE_SOURCE_REVIEW, DEC08_DEC09_SHARE_SOURCE_REVIEW, DEC08_DEC10_SHARE_SOURCE_REVIEW):
         if identity != review["stock_fingerprint_sha256"]:
             continue
         if review is not VALIDATION_SOURCE_REVIEW and (
