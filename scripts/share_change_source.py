@@ -1208,6 +1208,26 @@ def collect_dated_window(*, root, symbol, previous_day, end, candidate):
         path=(source/relative).resolve()
         n.require(path.is_relative_to(source.resolve()),'dated window source escaped root')
         raw=path.read_bytes();n.require(_sha(raw)==digest,'dated window source hash differs');return raw
+    # The completed Dec 10 capture already owns its immutable backup quote
+    # attempt. Resume only that exact original collection; do not query again
+    # under the same proof identity or treat a later quote as its original.
+    if (symbol,end,identity)==('301429','2026-12-10','8bba242771d6e7520ab2cdeccb1705dc4271bf5d892090f7d8320f3708227243'):
+        saved=directory/'collection.json'
+        if saved.is_file():
+            observed=saved.read_bytes()
+            n.require(_sha(observed)=='dea8082fc59dba7b4678d4dc03a955825495d0cceb4ef6ba70e5ae2623f4fd59',
+                      'verified Dec 10 frozen collection differs')
+            manifest=json.loads(observed)
+            proposed,facts=verify_dated_window(manifest,symbol=symbol,previous_day=previous_day,end=end,
+                                              previous_candidate=candidate,bound=bound,root=root)
+            manifest['verified_facts']=facts
+            raw=json.dumps(manifest,ensure_ascii=False,indent=2).encode('utf8')
+            path=directory/'manifest.json'
+            if path.exists():
+                n.require(path.read_bytes()==raw,'verified Dec 10 dated manifest differs')
+            else:
+                _atomic(path,raw)
+            return proposed,dict(path=path.relative_to(source).as_posix(),sha256=_sha(raw))
     def save(url,params,purpose):
         return _dated_public_observation(directory=directory,source=source,url=url,params=params,purpose=purpose,end=end)
     files={}
