@@ -112,8 +112,13 @@ EXACT_FUTURE_STRUCTURE_301429 = dict(symbol='301429', announcement_id='AN2026110
     # Nov11 reobserved only FREELIQCI_SHARES 35884736 -> 35884739 in the
     # still-future Nov12 catalog row. Keep both original exact identities;
     # this changes neither total shares nor the plan's execution status.
-    additional_row_sha256_by_day={'2026-11-12':(
-        'e3650714e308713862a751c71a551e786a508cae45d3232bdd3aa51ca6c53c8e',)},
+    # Dec10 reobservation changes only the provider estimate of free float.
+    # The original disclosure, independently verified total, and share curve are unchanged.
+    additional_row_sha256_by_day={
+        '2026-11-10': ('cccca4e119c3d3f3873f50a326fe8a543975edf5baf047ca4d67bf9d6f45f01a',),
+        '2026-11-12': ('e3650714e308713862a751c71a551e786a508cae45d3232bdd3aa51ca6c53c8e',
+                       '0f56b341a2f82817d8489fc31710ac3980e4958a98f05ee40f66d4e1eb0c93a8'),
+    },
     pdf_url='https://pdf.dfcfw.com/pdf/H2_AN202611091831558999_1.pdf',
     pdf_sha256='2d40c57542b84922e0e9c97f7e69bc35b0291f81eed39bd8d166506619c6c65e',pdf_bytes=203662)
 # Nov13 issuer PDF pages1,6: one future, total-neutral unlock. Never promote
