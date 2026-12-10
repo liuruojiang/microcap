@@ -1,0 +1,76 @@
+name: Stage independent Dec 10 receiver review only
+on:
+  push:
+    branches: [dot/microcap-dec10-receiver-prep]
+    paths: [.github/workflows/dot-dec10-prepare-receiver.yml]
+permissions:
+  contents: write
+jobs:
+  stage:
+    if: github.repository == 'liuruojiang/microcap' && github.event.head_commit.message == 'Stage exact source verifier pair on an independent Dec 10 receiver branch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: dot/microcap-dec10-receiver-review
+      - name: Compose an unmerged exact reader candidate
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = '94111f07dfaf53cdbd07695395c023015b1d5c2b'
+          test "$(git branch --show-current)" = 'dot/microcap-dec10-receiver-review'
+          git fetch --no-tags --depth=1 origin '1a17aa5ebce608a87682a1256878f366f2eecbe9'
+          test "$(git rev-parse FETCH_HEAD)" = '1a17aa5ebce608a87682a1256878f366f2eecbe9'
+          d=data/st_notice_boundary_reviews/reviewed_20261210_dec08
+          git checkout '1a17aa5ebce608a87682a1256878f366f2eecbe9' -- scripts/share_change_source.py scripts/st_notice_boundary_review.py scripts/st_notice_boundary_20261210_dec08.py "$d"
+          python -B - <<'PY'
+          from pathlib import Path
+          import hashlib
+          sha=hashlib.sha256(Path("scripts/share_change_source.py").read_bytes().replace(b"\r\n",b"\n")).hexdigest()
+          assert sha != "64c00b1a3f680d759d4224e4e0164f899f8998a799bb7aab83e5eed7e8a4def1"
+          p=Path("scripts/scoped_source_consumer.py")
+          s=p.read_text()
+          a="    'a58f2f20348b4b5ed9270f08e65b1afa8943917d',\n"
+          assert s.count(a)==1
+          s=s.replace(a,a+"    '1a17aa5ebce608a87682a1256878f366f2eecbe9',\n")
+          a="    if changed and not any(changed==set(review)"
+          assert s.count(a)==1
+          s=s.replace(a,'''    # This receiver uses identical source verifier bytes to the Dec 10 producer.
+              # Earlier two known producer identities may only change that one module.
+              approved_dec10_predecessors = {
+                  'b842c091458f2f6faa16243046366f07028bc9a3': '55e9617c6042977c1a47836efec508fb4bcaed0f0df4116afa6b9231ad5fb8c3',
+                  'a58f2f20348b4b5ed9270f08e65b1afa8943917d': '64c00b1a3f680d759d4224e4e0164f899f8998a799bb7aab83e5eed7e8a4def1',
+              }
+              if manifest['runtime_sha'] in approved_dec10_predecessors:
+                  reviews = (*reviews, {share_name: (approved_dec10_predecessors[manifest['runtime_sha']], "__CURRENT__")})
+          '''.replace("__CURRENT__",sha)+a)
+          compile(s,str(p),"exec")
+          p.write_text(s)
+          p=Path("scripts/realtime_state_bundle.py")
+          s=p.read_text()
+          a="def stock_input_evidence_matches_validated_source(recorded, current, *, root=None) -> bool:"
+          assert s.count(a)==1
+          s=s.replace(a,'''# Exact old archive and unchanged data bytes only; no source downgrade.
+          DEC08_DEC10_SHARE_SOURCE_REVIEW = {
+              **DEC08_DEC09_SHARE_SOURCE_REVIEW,
+              "revision": "exact_20261208_archive_dec10_share_reader",
+              "changes": {"scripts/share_change_source.py": (
+                  "55e9617c6042977c1a47836efec508fb4bcaed0f0df4116afa6b9231ad5fb8c3",
+                  "__CURRENT__",
+              )},
+          }
+
+
+          '''.replace("__CURRENT__",sha)+a)
+          assert s.count("DEC08_DEC09_SHARE_SOURCE_REVIEW):")==1
+          s=s.replace("DEC08_DEC09_SHARE_SOURCE_REVIEW):","DEC08_DEC09_SHARE_SOURCE_REVIEW, DEC08_DEC10_SHARE_SOURCE_REVIEW):")
+          compile(s,str(p),"exec")
+          p.write_text(s)
+          print("Exact shared verifier fingerprint:",sha)
+          PY
+          git add -- scripts/scoped_source_consumer.py scripts/realtime_state_bundle.py
+          python -B scripts/storage_git_guard.py
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Stage independent reader of exact December 10 source candidates'
+          git push origin HEAD:refs/heads/dot/microcap-dec10-receiver-review
+          git rev-parse HEAD
