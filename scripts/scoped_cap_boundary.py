@@ -102,6 +102,44 @@ REVIEWED_FORWARD_DELISTINGS = {
                'd850b8ac19a7df97d54d767b220e0b9273c9ed116e32e249f703926f9caf4ff4'),
 }
 
+BOUNDARY_ST_REVIEW_ROOT = "data/reviewed_scoped_st_boundary/"
+BOUNDARY_ST_REVIEWS = {
+    'AN202612091832530383': ('300167', '2026-12-09', '2026-12-10', 'other',
+        '36ef9f2833399f25ae9706259efd59d064f5e052a4b85b9d31cbb57350ba623a',
+        '65c4105149b487500345cd18b9b55ee15e4584136ccf73624ac10b170c6bee78'),
+}
+
+
+def reviewed_boundary_st_events(root, symbol, day, notices, events):
+    """Bind reviewed bodies only for the market-wide exclusion check."""
+    files = {}
+    for identity, (issuer, notice_day, effective_day, category, catalog_hash, pdf_hash) in BOUNDARY_ST_REVIEWS.items():
+        if issuer != symbol or day < notice_day or identity in events:
+            continue
+        matching = [row for row in notices if row['announcement_id'] == identity]
+        if len(matching) != 1:
+            raise ValueError('Whole-market ST evidence has no unique original announcement: '+identity)
+        page = BOUNDARY_ST_REVIEW_ROOT + identity + '.json'
+        document = BOUNDARY_ST_REVIEW_ROOT + identity + '.pdf'
+        catalog = sources.bound(root, page).read_bytes()
+        body = sources.bound(root, document).read_bytes()
+        if (sources.sha(catalog) != catalog_hash or sources.sha(body) != pdf_hash
+                or not body.startswith(b'%PDF-') or b'%%EOF' not in body[-4096:]):
+            raise ValueError('Whole-market ST issuer body or original announcement catalog differs: '+identity)
+        records = [row for row in json.loads(catalog)['data']['list'] if row['art_code'] == identity]
+        if len(records) != 1:
+            raise ValueError('Reviewed original announcement record is ambiguous: '+identity)
+        original = history._daily_notice_row(records[0], symbol, notice_day, {})
+        identity_fields = ('source_provider', 'announcement_id', 'issuer_symbol', 'notice_date',
+                           'provider_title', 'title', 'source_url')
+        if original is None or any(matching[0].get(name) != original[name] for name in identity_fields):
+            raise ValueError('Original whole-market ST announcement identity differs: '+identity)
+        events[identity] = dict(original, symbol=symbol, risk_actions={category: True},
+                                actual_effective_date=effective_day, sha256=pdf_hash,
+                                registry_sha256=sources.sha(catalog), rules_revision=evidence.RULES_REVISION)
+        files.update({page: catalog_hash, document: pdf_hash})
+    return files
+
 
 def missing_active_coverage(root, master, day, published_symbols, maintained_symbols):
     missing = _active_boundary_symbols(master, day) - set(published_symbols)
@@ -169,6 +207,7 @@ def st_exclusions(root,base,symbols,day,authority,witness_dir,*,materialize=Fals
                 symbol_rows.append(row)
         notices=pd.DataFrame(symbol_rows)
         events=evidence.load_verified_events(root,symbol,data['start_date'],day,notices)
+        closure.update(reviewed_boundary_st_events(root, symbol, day, symbol_rows, events))
         intervals=base.freq_mod.build_st_intervals_from_notices(pd.Timestamp(data['start_date']),
             pd.Timestamp(day),notices,verified_events=events)
         if bool(base.freq_mod.build_st_status_series({'st_intervals':intervals},pd.DatetimeIndex([day])).iloc[0]):

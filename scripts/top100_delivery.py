@@ -72,6 +72,8 @@ RETURN_BASIS_FILES = [
     "scripts/scoped_cap_boundary.py",
     "data/reviewed_forward_delisting/002731-SZSE-2026-124.pdf",
     "data/reviewed_forward_delisting/688121-SSE-2026-128.pdf",
+    "data/reviewed_scoped_st_boundary/AN202612091832530383.json",
+    "data/reviewed_scoped_st_boundary/AN202612091832530383.pdf",
     "scripts/scoped_same_anchor.py",
     "scripts/verified_d5_basis_cache.py",
     "data/verified_d5_basis_source_index_20261109.json.gz",
