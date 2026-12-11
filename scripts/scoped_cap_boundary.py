@@ -93,25 +93,34 @@ def _active_boundary_symbols(master,day):
     return set(symbols.loc[applicable&active])
 
 
-DELISTING_002731_PDF = 'data/reviewed_forward_delisting/002731-SZSE-2026-124.pdf'
-DELISTING_002731_SHA256 = '26788d351ebfd99bd32b4df65aeaa00f2b528cb5e975ad40b420106a78daaac3'
+REVIEWED_FORWARD_DELISTINGS = {
+    '002731': ('SZSE', '2014-11-04', '2026-11-13',
+               'data/reviewed_forward_delisting/002731-SZSE-2026-124.pdf',
+               '26788d351ebfd99bd32b4df65aeaa00f2b528cb5e975ad40b420106a78daaac3'),
+    '688121': ('SSE', '2021-09-06', '2026-12-04',
+               'data/reviewed_forward_delisting/688121-SSE-2026-128.pdf',
+               'd850b8ac19a7df97d54d767b220e0b9273c9ed116e32e249f703926f9caf4ff4'),
+}
 
 
 def missing_active_coverage(root, master, day, published_symbols, maintained_symbols):
     missing = _active_boundary_symbols(master, day) - set(published_symbols)
-    symbol = '002731'
-    if symbol not in missing or day < '2026-11-13' or symbol in maintained_symbols:
-        return sorted(missing), {}
-    row = master.loc[master['symbol'].eq(symbol)].iloc[0]
-    # Issuer notice 2026-124 fixes Nov 12 as the final trade and Nov 13 as
-    # removal. Preserve the frozen master and require active coverage on Nov 12.
-    if (row.get('exchange') != 'SZSE' or pd.Timestamp(row['list_date']) != pd.Timestamp('2014-11-04')
-            or not pd.isna(pd.to_datetime(row['delist_date']))):
-        return sorted(missing), {}
-    body = sources.bound(root, DELISTING_002731_PDF).read_bytes()
-    if sources.sha(body) != DELISTING_002731_SHA256:
-        raise ValueError('Official SZSE 002731 delisting evidence bytes changed')
-    return sorted(missing - {symbol}), {DELISTING_002731_PDF: DELISTING_002731_SHA256}
+    proof = {}
+    for symbol, (exchange, listed, delisted, path, digest) in REVIEWED_FORWARD_DELISTINGS.items():
+        if symbol not in missing or day < delisted or symbol in maintained_symbols:
+            continue
+        row = master.loc[master['symbol'].eq(symbol)].iloc[0]
+        # Keep the consumed master intact. Accept a missing row only from the
+        # fixed exchange removal date and for the exact frozen issuer identity.
+        if (row.get('exchange') != exchange or pd.Timestamp(row['list_date']) != pd.Timestamp(listed)
+                or not pd.isna(pd.to_datetime(row['delist_date']))):
+            continue
+        body = sources.bound(root, path).read_bytes()
+        if sources.sha(body) != digest:
+            raise ValueError(f'Official {exchange} {symbol} delisting evidence bytes changed')
+        missing.remove(symbol)
+        proof[path] = digest
+    return sorted(missing), proof
 
 
 def st_exclusions(root,base,symbols,day,authority,witness_dir,*,materialize=False):
