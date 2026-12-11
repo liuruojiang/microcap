@@ -23,6 +23,62 @@ _ENCODER_LOCK = threading.Lock()
 _DNS_LOCK = threading.Lock()
 _DNS_CACHE = {}
 DATED_WINDOW_KIND = 'dual_source_dated_window_v1'
+DEC10_605177_KIND = "reviewed_605177_dated_publication_20261210_v1"
+DEC10_605177_PREFIX = "observations/20261210-605177/"
+DEC10_605177_PREVIOUS = "e5c1061ad7be0bff9388a1e7cc88f842dd568a7eb71297e04788662b3dc362cf"
+DEC10_605177_FILES = {
+    "issuer-2026-054.raw": "89ec5afabd895174ec08b5d4ced44142398cb6c02ec55375b062f0e276afce06",
+    "dated-shares.raw": "900fb6794eea062409f60aa0280cd7f9b37a1b3a8b0e3bd7ed54f2accfcdff3d",
+    "capital-event-catalog.raw": "2f106cd32023c7350987f1063c1f0e69bf5c6e05079543f1a11457fe4d2afa27",
+    "sina-historical-capital.raw": "244bc33c0c0846d68516b3c153fc145251da5981831388b492eada5eec00d41d",
+}
+
+
+def reviewed_dec10_605177_candidate(manifest, *, symbol, previous_day, end, previous_candidate, bound):
+    """Admit the issuer's disclosed shares from Dec 9 without changing the Dec 8 seed."""
+    import csv
+    import io
+    from decimal import Decimal
+    from scripts.sina_share_history import parse_sina_total_history
+
+    if ((symbol, previous_day, end) != ("605177", "2026-12-08", "2026-12-10")
+            or manifest != {"schema": DEC10_605177_KIND, "symbol": symbol,
+                            "previous_day": previous_day, "query_end": end,
+                            "files": DEC10_605177_FILES}
+            or _sha(previous_candidate) != DEC10_605177_PREVIOUS):
+        raise ValueError("605177 reviewed publication or predecessor identity differs")
+    bodies = {name: bound(DEC10_605177_PREFIX + name, digest)
+              for name, digest in DEC10_605177_FILES.items()}
+    if not bodies["issuer-2026-054.raw"].startswith(b"%PDF-"):
+        raise ValueError("605177 issuer disclosure is unavailable")
+    dated = json.loads(bodies["dated-shares.raw"])
+    records = dated["result"]["data"]
+    relevant = [row for row in records if "2026-12-04" <= row["TRADE_DATE"][:10] <= end]
+    actual = {row["TRADE_DATE"][:10]: row["TOTAL_SHARES"] for row in relevant
+              if row["SECURITY_CODE"] == symbol and row["SECUCODE"] == symbol + ".SH"}
+    expected = {"2026-12-04": 114706012, "2026-12-07": 114721443, "2026-12-08": 114721443,
+                "2026-12-09": 114721443, "2026-12-10": 114721443}
+    if dated["success"] is not True or len(relevant) != len(expected) or actual != expected:
+        raise ValueError("605177 dated observations do not reproduce all boundary sessions")
+    catalog = json.loads(bodies["capital-event-catalog.raw"])
+    events = [row for row in catalog["result"]["data"] if row["INFO_CODE"] == "AN202612081832485326"]
+    if catalog["success"] is not True or len(events) != 1:
+        raise ValueError("605177 issuer disclosure lacks a unique capital event")
+    row = events[0]
+    if (row["SECURITY_CODE"], row["END_DATE"][:10], row["LISTING_DATE"][:10], row["NOTICE_DATE"][:10],
+            row["TOTAL_SHARES"], row["TOTAL_SHARES_CHANGE"]) != (
+            symbol, "2026-12-07", "2026-12-07", "2026-12-09", 114721443, 15431):
+        raise ValueError("605177 capital-event and publication dates differ")
+    history = parse_sina_total_history(bodies["sina-historical-capital.raw"], symbol=symbol, observed_session=end)
+    matches = [row for row in history["records"] if row["provider_date"] == "2026-12-07"]
+    old = list(csv.DictReader(io.StringIO(previous_candidate.decode("utf-8-sig"))))
+    if (len(matches) != 1 or matches[0]["total_shares"] != "114721443"
+            or Decimal(old[-1]["total_shares_10k"]) * 10000 != 114706012
+            or not previous_candidate.endswith(b"\n")):
+        raise ValueError("605177 independent capital history or old seed differs")
+    # Dec 7 is the issuer's observation date. Dec 9 is the first session in
+    # the forward segment with the disclosure available to the strategy.
+    return previous_candidate + b"2026-12-09,11472.1443,Dated publication observation AN202612081832485326\n"
 # Exact forward structural transfer, independently checked against issuer PDF
 # pages 1 and 8. No legal-effective-date or historical migration is authorized.
 STRUCTURE_ONLY_EVENT_20261105 = dict(symbol='300743', date='2026-11-05',
@@ -679,14 +735,14 @@ def verify_share_cache(*, root, symbol, as_of):
             raise ValueError("Share source/cache identity or cutoff mismatch")
         actual = frame(candidate, day)
         if state.get("schema_version") == 2:
-            if state.get("kind") not in ("dual_source_unchanged_tail_v1","sse_dated_unchanged_tail_20261104_v1","sse_dated_transition_20261105_v1",DATED_WINDOW_KIND):
+            if state.get("kind") not in ("dual_source_unchanged_tail_v1","sse_dated_unchanged_tail_20261104_v1","sse_dated_transition_20261105_v1",DATED_WINDOW_KIND,DEC10_605177_KIND):
                 raise ValueError("Unknown share provider/schema")
             previous = state["previous_state"]
             previous_state = json.loads(bound(previous["path"], previous["sha256"]))
             previous_raw = bound(f"snapshots/{symbol}/{previous_state['candidate_sha256']}.csv", previous_state['candidate_sha256'])
             verify(previous_state, previous_raw, depth+1)
             expected = (pd.Timestamp(previous_state["query_end"]) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
-            transition = state.get("kind") in ("sse_dated_transition_20261105_v1",DATED_WINDOW_KIND)
+            transition = state.get("kind") in ("sse_dated_transition_20261105_v1",DATED_WINDOW_KIND,DEC10_605177_KIND)
             if state.get("query_start") != expected or day < expected or (not transition and candidate != previous_raw):
                 raise ValueError("Unchanged share tail changed history or has a query gap")
             from scripts.share_unchanged_tail import verify_manifest
@@ -699,6 +755,18 @@ def verify_share_cache(*, root, symbol, as_of):
                     end=day,previous_candidate=previous_raw,bound=bound,root=root)
                 if candidate != expected_candidate:
                     raise ValueError('Dated share window candidate does not reproduce original sources')
+            elif state["kind"] == DEC10_605177_KIND:
+                superseded = state["superseded_empty_query"]
+                old_query = json.loads(bound(superseded["path"], superseded["sha256"]))
+                if (old_query.get("schema_version") != 1 or old_query["query_end"] != day
+                        or old_query.get("previous_state") != previous
+                        or old_query.get("response_sha256") != "6b5a6d47f53d788ff5677b903eac19693d9a28c6778176590054ec7595025de0"):
+                    raise ValueError("605177 superseded empty query differs")
+                verify(old_query, previous_raw, depth + 1)
+                expected_candidate = reviewed_dec10_605177_candidate(manifest, symbol=symbol,
+                    previous_day=previous_state["query_end"], end=day, previous_candidate=previous_raw, bound=bound)
+                if candidate != expected_candidate:
+                    raise ValueError("605177 share candidate does not reproduce the dated publication")
             elif transition:
                 from scripts.sse_share_daily_unchanged_20261104 import verify_transition
                 verify_transition(manifest, symbol=symbol, previous_day=previous_state["query_end"],
