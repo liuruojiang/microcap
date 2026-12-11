@@ -279,9 +279,17 @@ EXACT_DEC10_STRUCTURE_300995 = dict(
 )
 
 
+# The Dec 11 dated close and the issuer disclosure agree on the new float.
+# The Dec 16 unlock stays a future, total-neutral structure observation.
+EXACT_DEC11_STRUCTURE_300995 = dict(EXACT_DEC10_STRUCTURE_300995, dated_free_shares=60954994)
+
+
 def _structure_review(symbol, end):
-    if symbol=='300995' and end=='2026-12-10':
-        return EXACT_DEC10_STRUCTURE_300995
+    if symbol=='300995':
+        if end=='2026-12-10':
+            return EXACT_DEC10_STRUCTURE_300995
+        if end=='2026-12-11':
+            return EXACT_DEC11_STRUCTURE_300995
     return FUTURE_STRUCTURE_REVIEWS.get(symbol, EXACT_FUTURE_STRUCTURE_301429)
 
 # Observed through Google/Cloudflare/Ali DNS and verified against the real

@@ -1003,6 +1003,16 @@ DEC08_DEC10_605177_SOURCE_REVIEW = {
     )},
 }
 
+# The Dec 11 reader adds one date-specific check without changing the frozen Dec 8 inputs.
+DEC08_DEC11_300995_SOURCE_REVIEW = {
+    **DEC08_DEC10_605177_SOURCE_REVIEW,
+    "revision": "exact_20261208_archive_dec11_300995_reader",
+    "changes": {"scripts/share_change_source.py": (
+        "55e9617c6042977c1a47836efec508fb4bcaed0f0df4116afa6b9231ad5fb8c3",
+        "6e3de54d314bd1752d7190db24e6a227be9134ce99ef9f2efffb6e78965a205c",
+    )},
+}
+
 
 def stock_input_evidence_matches_validated_source(recorded, current, *, root=None) -> bool:
     """Compare freshly computed inputs; allow only the exact reviewed old code.
@@ -1046,7 +1056,8 @@ def stock_input_evidence_matches_validated_source(recorded, current, *, root=Non
                    NOV12_ARCHIVE_SHARE_SOURCE_REVIEW, NOV12_688511_SHARE_SOURCE_REVIEW,
                    NOV26_DEC01_SHARE_SOURCE_REVIEW, DEC02_DEC04_SHARE_SOURCE_REVIEW,
                    DEC07_DEC08_SHARE_SOURCE_REVIEW, DEC08_DEC09_SHARE_SOURCE_REVIEW,
-                   DEC08_DEC10_SHARE_SOURCE_REVIEW, DEC08_DEC10_605177_SOURCE_REVIEW):
+                   DEC08_DEC10_SHARE_SOURCE_REVIEW, DEC08_DEC10_605177_SOURCE_REVIEW,
+                   DEC08_DEC11_300995_SOURCE_REVIEW):
         if identity != review["stock_fingerprint_sha256"]:
             continue
         if review is not VALIDATION_SOURCE_REVIEW and (
