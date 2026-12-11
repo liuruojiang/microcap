@@ -994,6 +994,15 @@ DEC08_DEC10_SHARE_SOURCE_REVIEW = {
     )},
 }
 
+DEC08_DEC10_605177_SOURCE_REVIEW = {
+    **DEC08_DEC10_SHARE_SOURCE_REVIEW,
+    "revision": "exact_20261208_archive_605177_publication_reader",
+    "changes": {"scripts/share_change_source.py": (
+        "55e9617c6042977c1a47836efec508fb4bcaed0f0df4116afa6b9231ad5fb8c3",
+        "2f3d74f1dc8a331876e963b299844e4c2a99f926866c40241d091440eea4c7e0",
+    )},
+}
+
 
 def stock_input_evidence_matches_validated_source(recorded, current, *, root=None) -> bool:
     """Compare freshly computed inputs; allow only the exact reviewed old code.
@@ -1036,7 +1045,8 @@ def stock_input_evidence_matches_validated_source(recorded, current, *, root=Non
                    TOTAL_NEUTRAL_SHARE_LEGACY_N9_SOURCE_REVIEW,TOTAL_NEUTRAL_SHARE_NATIVE_N9_SOURCE_REVIEW,
                    NOV12_ARCHIVE_SHARE_SOURCE_REVIEW, NOV12_688511_SHARE_SOURCE_REVIEW,
                    NOV26_DEC01_SHARE_SOURCE_REVIEW, DEC02_DEC04_SHARE_SOURCE_REVIEW,
-                   DEC07_DEC08_SHARE_SOURCE_REVIEW, DEC08_DEC09_SHARE_SOURCE_REVIEW, DEC08_DEC10_SHARE_SOURCE_REVIEW):
+                   DEC07_DEC08_SHARE_SOURCE_REVIEW, DEC08_DEC09_SHARE_SOURCE_REVIEW,
+                   DEC08_DEC10_SHARE_SOURCE_REVIEW, DEC08_DEC10_605177_SOURCE_REVIEW):
         if identity != review["stock_fingerprint_sha256"]:
             continue
         if review is not VALIDATION_SOURCE_REVIEW and (
